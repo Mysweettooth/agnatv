@@ -2,10 +2,12 @@
   'use strict';
 
   /* ============================================================
-     Glass TV v5 — лёгкая тема для Lampa
+     Glass TV v7 — лёгкая тема для Lampa
      Модули: верхняя панель + часы · боковое меню (сдвигает
      контент) · hero-баннер (только постеры) · карточки ·
-     страница фильма в стиле Apple TV.
+     страница фильма в стиле Apple TV + встроенный full_hero
+     (мета-строка, описание под заголовком, прогресс просмотра,
+     CUB-рейтинг, интеграция np_unwatched).
      ============================================================ */
 
   if (window.__GLASS_TV_READY__) return;
@@ -63,14 +65,15 @@
       '  height: auto !important; min-height: 0 !important; padding: .46em 1.1em !important;',
       '  display: flex !important; align-items: center; gap: .6em; overflow: visible !important; }',
 
-      /* --- штатные иконки шапки прячем: их заменяют наши панели --- */
-      B + ' .head__actions, ' + B + ' .head__time, ' + B + ' .head__title, ' + B + ' .head__logo-icon,',
-      B + ' .head__split { display: none !important; }',
-      B + ' .head__menu-icon, ' + B + ' .head__back-icon {',
+      /* --- штатные элементы шапки прячем всё, кроме бургера, стрелки и наших панелей --- */
+      B + ' .head__body > *:not(.head__back-icon):not(.head__back):not(.head__menu-icon)',
+      '  :not(.glasstv-topnav):not(.glasstv-clock) { display: none !important; }',
+      B + ' .head__menu-icon, ' + B + ' .head__back-icon, ' + B + ' .head__back {',
       '  width: 2.6em; height: 2.6em; min-width: 2.6em; border-radius: 50%; box-sizing: border-box;',
       '  display: inline-flex; align-items: center; justify-content: center; overflow: hidden;',
       '  background: ' + PANEL + '; border: 1px solid ' + PANEL_BORDER + '; }',
-      B + ' .head__menu-icon svg, ' + B + ' .head__back-icon svg { width: 1.15em; height: 1.15em; flex: 0 0 auto; }',
+      B + ' .head__menu-icon svg, ' + B + ' .head__back-icon svg, ' + B + ' .head__back svg {',
+      '  width: 1.15em; height: 1.15em; flex: 0 0 auto; }',
 
       B + ' .wrap__content, ' + B + ' .layer--height, ' + B + ' .layer--width,',
       B + ' .wrap__content > *, ' + B + ' .layer--height > *, ' + B + ' .layer--width > * {',
@@ -124,8 +127,8 @@
       '  display: inline-flex; align-items: center; justify-content: center; }',
       B + ' .glasstv-sidebar .menu__ico svg { width: 1.5em; height: 1.5em; }',
 
-      /* --- верхняя панель: центральная пилюля --- */
-      B + ' .glasstv-topnav { position: absolute; left: 50%; top: .46em; transform: translateX(-50%);',
+      /* --- верхняя панель: центральная пилюля (пуленепробиваемое центрирование) --- */
+      B + ' .glasstv-topnav { position: absolute; left: 0; right: 0; top: .46em; margin: 0 auto;',
       '  z-index: 20; width: max-content; max-width: calc(100vw - 26em); height: 2.6em;',
       '  display: inline-flex; align-items: center; gap: .1em; padding: 0 .45em; box-sizing: border-box;',
       '  background: ' + PANEL + '; border: 1px solid ' + PANEL_BORDER + '; border-radius: 999px;',
@@ -217,8 +220,7 @@
       B + ' .full-start-new { padding: 0 3.5em 2em !important; }',
       B + ' .full-start-new__body { min-height: 62vh; display: flex; align-items: flex-end;',
       '  position: relative; z-index: 1; }',
-      B + ' .full-start-new__head, ' + B + ' .full-start-new__details, ' + B + ' .full-start-new__tagline {',
-      '  display: none !important; }',
+      B + ' .full-start-new__tagline { display: none !important; }',
       B + ' .full-start-new__title { font-size: 3.4em !important; line-height: 1.05 !important;',
       '  font-weight: 800 !important; letter-spacing: -.02em; margin-bottom: .25em !important;',
       '  max-width: 65%; text-shadow: 0 2px 16px rgba(0,0,0,.5);',
@@ -236,7 +238,10 @@
       '  stroke: currentColor !important; }',
       B + ' .full-start-new__buttons .button--play { background: #fff !important; color: #000 !important; }',
       B + ' .full-start-new__buttons .button--play svg { fill: #000 !important; stroke: #000 !important; }',
-      B + ' .full-start-new__buttons .full-start__button.focus { transform: scale(1.05); }'
+      B + ' .full-start-new__buttons .full-start__button.focus { transform: scale(1.05); }',
+
+      /* --- описание переносится наверх встроенным модулем full_hero, оригинал прячем --- */
+      B + ' .full-descr__text { display: none !important; }'
     ].join('\n');
   }
 
@@ -916,3 +921,11 @@
   }
 
 })();
+
+
+/* ============================================================
+   Встроенный плагин full_hero (igorek1986) — код без изменений.
+   Страница фильма: мета-строка и описание под заголовком,
+   прогресс просмотра (Timeline / np_unwatched), CUB-рейтинг.
+   ============================================================ */
+!function(){"use strict";window.full_hero_plugin=!0;var e=document.createElement("style");e.textContent=["@media screen and (min-width: 767px) {","    .full-start-new__left { display: none; }","}",".full-start-new__poster .np-unwatched-progress,",".full-start-new__poster .np-unwatched-remaining,",".full-start-new__poster .np-unwatched-next,",".full-start-new__poster .serial-status__type,",".full-start-new__poster .serial-status__status {","    display: none !important;","}",".fh-meta {","    color: rgba(255,255,255,.6); font-size: 1.2em;","    display: flex; align-items: center; flex-wrap: wrap; gap: 0.6em;","    margin: 0 0 0.5em;","}",".fh-meta span { color: #fff; }",".fh-descr {","    color: rgba(255,255,255,.75); font-size: 1em; line-height: 1.4;","    margin: 0.6em 0 1em; max-width: 46em;","}",".full-descr__text { display: none; }",".full-descr__left > .full-start-new__details {","    margin-bottom: 0.8em;","}",".full-start-new__head {","    display: flex; align-items: center;","    flex-wrap: wrap; gap: 0.8em;","}",".full-start-new__head .full-start-new__rate-line {","    margin-left: auto;","}","@media screen and (min-width: 767px) {","    .full-start-new__body { align-items: stretch; }","    .full-start-new__right { display: flex; flex-direction: column; }","    .full-start-new__title { margin-top: auto; }","}",".fh-progress-wrap {","    max-height: 0; margin-top: 0; margin-bottom: 0; opacity: 0; overflow: hidden;","    transition: max-height 0.4s ease, margin 0.4s ease, opacity 0.3s ease;","}",".fh-progress-wrap--show {","    max-height: 6em; margin-top: 1.1em; margin-bottom: 1.1em; opacity: 1;","}",".fh-progress-text {","    color: rgba(255,255,255,.75); font-size: 1em; font-weight: 500; margin-bottom: 0.5em;","    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;","}",".fh-progress-bar {","    position: relative; height: 0.25em; border-radius: 0.25em;","    background: rgba(255,255,255,.15); overflow: hidden;","}",".fh-progress-bar > div {","    position: absolute; left: 0; top: 0; bottom: 0; width: 0;","    background: #fff; border-radius: 0.25em; transition: width 0.4s ease;","}",".full-start-new__buttons .np-status-btn svg path,",".full-start-new__buttons .np-status-btn svg circle {","    stroke-width: 2.4;","}",".full-start-new__reactions .reaction {","    height: 2.6em; box-sizing: border-box;","}"].join("\n"),document.head.appendChild(e);function t(e){return e&&e.id?e.id+"_tv":""}function r(e){if(!e||!e.id)return!0;var t=Lampa.Activity.active&&Lampa.Activity.active();if(!t||"full"!==t.component)return!1;var r=t.card_data||t.card||t.movie;return!r||!r.id||String(r.id)===String(e.id)}function n(e){return(e=parseInt(e,10)||0)<10?"0"+e:""+e}function a(){var e=document.querySelector(".full-start-new__buttons");if(!e||!e.parentNode)return null;var t=e.parentNode.querySelector(".fh-progress-wrap");return t||((t=document.createElement("div")).className="fh-progress-wrap",t.innerHTML='<div class="fh-progress-text"></div><div class="fh-progress-bar"><div></div></div>',e.parentNode.insertBefore(t,e)),t}function i(e,t,r,n){if(t){var i=a();if(i){var o=i.querySelector(".fh-progress-text"),s=i.querySelector(".fh-progress-bar > div"),l=Math.max(0,Math.min(100,Math.round(e/t*100))),u=[];n&&u.push(n.replace("/","")),r?u.push("осталось "+r):u.push("Просмотрено "+e+" из "+t),o.textContent=u.join(" · "),s.style.width=l+"%",i.classList.add("fh-progress-wrap--show")}}}function o(e){if(window.Lampa&&Lampa.Timeline&&Lampa.Timeline.watchedEpisode){var t=(e.seasons||[]).filter(function(e){return e.season_number>0&&e.episode_count>0});if(t.length){t.sort(function(e,t){return e.season_number-t.season_number});for(var r=0,a=0,o=null,s=0;s<t.length;s++)for(var l=t[s],u=1;u<=l.episode_count;u++){a++;var c=0;try{c=Lampa.Timeline.watchedEpisode(e,l.season_number,u)||0}catch(e){}c>=90?r++:o||(o="S"+n(l.season_number)+"/E"+n(u))}r&&i(r,a,a-r,o)}}}function s(e){var t=Math.round(e/60);if(t<1)return"";if(t<60)return t+" мин";var r=t%60;return Math.floor(t/60)+" ч"+(r?" "+r+" мин":"")}function l(e){if(window.Lampa&&Lampa.Timeline&&Lampa.Timeline.watched){var t;try{t=Lampa.Timeline.watched(e,!0)}catch(e){return}if(t&&t.percent){var r=t.duration&&t.time?t.duration-t.time:0;!function(e,t,r){if(e){var n=a();if(n){var i=n.querySelector(".fh-progress-text"),o=n.querySelector(".fh-progress-bar > div"),l=Math.max(0,Math.min(100,Math.round(e))),u=[],c=s(t);u.push(c?"Просмотрено "+c:"Просмотрено");var d=s(r);d&&u.push("осталось "+d),i.textContent=u.join(" · "),o.style.width=l+"%",n.classList.add("fh-progress-wrap--show")}}}(t.percent,t.time,r)}}}var u=null;function c(e){if(e.detail&&e.detail.card_id===u){var r=Lampa.Activity.active&&Lampa.Activity.active(),n=r&&(r.card_data||r.card||r.movie);if(!n||t(n)!==u)return document.removeEventListener("np-unwatched-progress",c),void(u=null);e.detail.found?i(e.detail.watched,e.detail.aired,e.detail.remaining,e.detail.next_episode):o(n)}}function d(e){if(function(e){return!(!e||!(e.number_of_seasons||e.seasons||e.first_air_date||e.original_name))}(e)){var n=t(e),a=!1;if(window.np_unwatched_plugin){u!==n&&(document.removeEventListener("np-unwatched-progress",c),u=n,document.addEventListener("np-unwatched-progress",c));var i=function(e){e.detail&&e.detail.card_id===n&&(a=!0,document.removeEventListener("np-unwatched-progress",i))};document.addEventListener("np-unwatched-progress",i),setTimeout(function(){document.removeEventListener("np-unwatched-progress",i),!a&&r(e)&&o(e)},1500)}else o(e)}else l(e)}function f(e){var t;(t=document.querySelector(".fh-progress-wrap"))&&t.classList.remove("fh-progress-wrap--show"),a(),d(e)}function m(){var e=document.querySelector(".full-start-new__head"),t=document.querySelector(".full-start-new__rate-line");e&&t&&(!function(){var e=document.querySelector(".full-start-new__head"),t=document.querySelector(".full-start-new__right");if(e&&t&&!t.querySelector(".fh-meta")){var r=document.createElement("div");for(r.className="fh-meta";e.firstChild;)r.appendChild(e.firstChild);var n=t.querySelector(".full-start-new__title");n?n.parentNode.insertBefore(r,n.nextSibling):t.insertBefore(r,t.firstChild)}}(),e.appendChild(t))}function p(e){var t=document.querySelector(".full-start-new__right");if(t){var r=document.querySelector(".full-descr__left"),n=document.querySelector(".full-descr__text");if(r&&n){if(document.querySelector(".full-start-new__right")===t){for(var a=document.querySelectorAll(".fh-descr"),i=0;i<a.length;i++)a[i].remove();var o=t.querySelector(".full-start-new__tagline"),s=t.querySelector(".fh-meta"),l=t.querySelector(".full-start-new__title"),u=o||s||l,c=n.textContent.trim();if(u&&c){var d=document.createElement("div");d.className="fh-descr",d.textContent=c,u.parentNode.insertBefore(d,u.nextSibling)}var f=t.querySelector(".full-start-new__details");f&&r.insertBefore(f,r.firstChild)}}else e<20&&setTimeout(function(){p((e||0)+1)},300)}}Lampa.Listener.follow("activity",function(e){if("archive"===e.type&&"full"===e.component){var t=e.object&&e.object.card;t&&setTimeout(function(){r(t)&&d(t)},1500)}});Lampa.Listener.follow("full",function(e){"complite"===e.type&&e.data&&e.data.movie&&(function(){for(var e=document.querySelector(".full-start-new");e&&(!e.classList||!e.classList.contains("scroll__content"));)e=e.parentElement;if(e){e.style.paddingTop="0.5em";var t=e.parentElement;t&&t.classList&&t.classList.contains("scroll--mask")&&(t.style.webkitMaskImage="none",t.style.maskImage="none")}}(),function(){if(!(window.innerWidth<767)){var e=document.querySelector(".full-start-new__body");if(e){var t=e.getBoundingClientRect().top,r=2.4*(parseFloat(getComputedStyle(document.documentElement).fontSize)||16),n=window.innerHeight-t-r;n>0&&(e.style.minHeight=n+"px")}}}(),function(e){if(e&&!e.backdrop_path&&e.poster_path&&window.Lampa&&Lampa.Api&&Lampa.Api.img){var t=document.querySelector(".full-start-new");if(t){var r=t.querySelector(".full-start__background");r||((r=document.createElement("img")).className="full-start__background",t.insertBefore(r,t.firstChild)),r.onload=function(){r.classList.add("loaded")},r.src=Lampa.Api.img(e.poster_path,"w1280")}}}(e.data.movie),m(),p(0),f(e.data.movie),function(e,t){var n=window.CUBRating;if(!e||!e.id||!n)return;function a(t){if(r(e)&&t&&null!==t.rating){var n=document.querySelector(".full-start-new__rate-line");if(n){var a=n.querySelector(".fh-cub-rating");a||((a=document.createElement("div")).className="full-start__rate fh-cub-rating");var i=t.rating,o=i<=3?"red":i<6?"orange":i<7?"cornflowerblue":i<8?"darkmagenta":"lawngreen";a.style.setProperty("color",Lampa.Storage.get("colored_ratings",!0)?o:"inherit","important"),a.style.setProperty("display","inline-flex","important"),a.style.alignItems="center",a.style.whiteSpace="nowrap",a.style.setProperty("transition","none","important"),a.innerHTML="<div>"+i.toFixed(1)+'</div><img alt="'+t.emoji+'" style="width:1em;height:1em;object-fit:contain;margin:0 .25em" src="'+Lampa.Utils.protocol()+Lampa.Manifest.cub_domain+"/img/reactions/"+t.emoji+'.svg"><div class="source--name">CUB</div>';var s=n.querySelector(".rate--tmdb");s?s.parentNode.insertBefore(a,s.nextSibling):n.insertBefore(a,n.firstChild)}}}t&&Array.isArray(t.result)?a(n.score(t.result,n.mediaType(e))):n.get(e,a)}(e.data.movie,e.data.reactions))})}();
