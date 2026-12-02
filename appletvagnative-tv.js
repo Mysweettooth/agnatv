@@ -2,27 +2,27 @@
   'use strict';
 
   /* ============================================================
-     Glass TV — лёгкая тема для Lampa (собрана с нуля)
+     Glass TV v2 — лёгкая тема для Lampa
      Модули: верхняя панель + часы · боковое меню (сдвигает
-     контент) · hero-баннер (только постеры) · оформление
-     карточек. Без IndexedDB, без видео, без лишних языков.
+     контент) · hero-баннер (только постеры) · карточки ·
+     страница фильма в стиле Apple TV.
      ============================================================ */
 
   if (window.__GLASS_TV_READY__) return;
   window.__GLASS_TV_READY__ = true;
 
-  var PLUGIN_ID = 'glass-tv';
-  var BODY_CLASS = 'glass-tv';
-  var TMDB_KEY = '4ef0d7355d9ffb5151e987764708ce96';
+  var PLUGIN_ID   = 'glass-tv';
+  var BODY_CLASS  = 'glass-tv';
+  var TMDB_KEY    = '4ef0d7355d9ffb5151e987764708ce96';
 
   /* ---------------- storage keys ---------------- */
   var K = {
-    enable: 'glasstv_enable',
-    hero: 'glasstv_hero',
-    interval: 'glasstv_hero_interval',
-    backdrop: 'glasstv_backdrop_cards',
-    clock: 'glasstv_clock',
-    rating: 'glasstv_rating'
+    enable:    'glasstv_enable',
+    hero:      'glasstv_hero',
+    interval:  'glasstv_hero_interval',
+    backdrop:  'glasstv_backdrop_cards',
+    clock:     'glasstv_clock',
+    rating:    'glasstv_rating'
   };
 
   function store(key, def) {
@@ -40,11 +40,6 @@
   /* ---------------- helpers ---------------- */
   function qs(sel, root) { return (root || document).querySelector(sel); }
   function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
-    });
-  }
   function tmdbImg(size, path) {
     try { return Lampa.TMDB.image('t/p/' + size + path); } catch (e) { return ''; }
   }
@@ -57,6 +52,8 @@
      ============================================================ */
   function buildCss() {
     var B = 'body.' + BODY_CLASS;
+    var PANEL = '#14161c';          /* непрозрачная панель, как у snack */
+    var PANEL_BORDER = 'rgba(255,255,255,.07)';
     return [
       /* --- базовый фон и прозрачные шапки --- */
       B + ' .head, ' + B + ' .head__body, ' + B + ' .head__wrapper, ' + B + ' .head__layer {',
@@ -64,6 +61,15 @@
       '  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }',
       B + ' .head__body { position: relative !important; z-index: 12 !important; height: 0 !important;',
       '  min-height: 0 !important; padding: 0 !important; overflow: visible !important; }',
+
+      /* --- штатные иконки шапки прячем: их заменяют наши панели --- */
+      B + ' .head__actions, ' + B + ' .head__time, ' + B + ' .head__title, ' + B + ' .head__logo-icon {',
+      '  display: none !important; }',
+      B + ' .head__menu-icon { position: absolute; left: 1.1em; top: .46em; z-index: 21;',
+      '  width: 2.6em; height: 2.6em; border-radius: 50%; display: inline-flex;',
+      '  align-items: center; justify-content: center;',
+      '  background: ' + PANEL + '; border: 1px solid ' + PANEL_BORDER + '; }',
+
       B + ' .wrap__content, ' + B + ' .layer--height, ' + B + ' .layer--width,',
       B + ' .wrap__content > *, ' + B + ' .layer--height > *, ' + B + ' .layer--width > * {',
       '  background: transparent !important; background-image: none !important; box-shadow: none !important;',
@@ -78,50 +84,48 @@
       '  visibility: hidden !important; opacity: 0 !important; pointer-events: none !important;',
       '  background: transparent !important; }',
 
-      /* --- боковая панель (полная высота, стекло) --- */
-      B + ' .glasstv-sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 15.5em; z-index: 25;',
-      '  display: flex; flex-direction: column; padding: 1.1em .8em; box-sizing: border-box;',
-      '  background: rgba(22,24,30,.42); border-right: 1px solid rgba(255,255,255,.08);',
-      '  backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%);',
-      '  transform: translateX(-105%); transition: transform .28s cubic-bezier(.22,.61,.36,1);',
+      /* --- боковая панель: непрозрачная, скруглённая, как у snack --- */
+      B + ' .glasstv-sidebar { position: fixed; left: .9em; top: 4.4em; bottom: .9em; width: 15em; z-index: 25;',
+      '  display: flex; flex-direction: column; padding: .8em .6em; box-sizing: border-box;',
+      '  background: ' + PANEL + '; border: 1px solid ' + PANEL_BORDER + '; border-radius: 1.2em;',
+      '  box-shadow: 0 14px 36px rgba(0,0,0,.4);',
+      '  transform: translateX(-115%); transition: transform .28s cubic-bezier(.22,.61,.36,1);',
       '  overflow-y: auto; }',
       B + ' .glasstv-sidebar.is-open { transform: translateX(0); }',
-      B + '.glasstv-nav-open .wrap__content { margin-left: 15.5em !important; }',
+      B + '.glasstv-nav-open .wrap__content { margin-left: 16.6em !important; }',
       B + ' .glasstv-sidebar__item { appearance: none; border: 0; background: none; cursor: pointer;',
       '  color: rgba(255,255,255,.92); display: flex; align-items: center; gap: .5em;',
-      '  min-height: 2.7em; padding: .4em 1em; border-radius: 999px;',
+      '  min-height: 2.7em; padding: .4em 1em; border-radius: .8em;',
       '  font-size: 1em; font-weight: 700; line-height: 1.1; white-space: nowrap;',
       '  transition: background .18s ease; }',
       B + ' .glasstv-sidebar__item.focus, ' + B + ' .glasstv-sidebar__item.hover,',
-      B + ' .glasstv-sidebar__item.is-active { background: rgba(255,255,255,.16) !important; }',
-      B + ' .glasstv-sidebar__split { height: 1px; margin: .4em 1em; background: rgba(255,255,255,.10); }',
+      B + ' .glasstv-sidebar__item.is-active { background: rgba(255,255,255,.12) !important; }',
+      B + ' .glasstv-sidebar__split { height: 1px; margin: .4em 1em; background: rgba(255,255,255,.08); }',
       B + ' .glasstv-sidebar .menu__ico { width: 1.5em; height: 1.5em; min-width: 1.5em;',
       '  display: inline-flex; align-items: center; justify-content: center; }',
       B + ' .glasstv-sidebar .menu__ico svg { width: 1.5em; height: 1.5em; }',
 
-      /* --- верхняя панель: центральная пилюля + правый блок --- */
+      /* --- верхняя панель: центральная пилюля --- */
       B + ' .glasstv-topnav { position: absolute; left: 50%; top: .46em; transform: translateX(-50%);',
       '  z-index: 20; width: max-content; max-width: calc(100vw - 26em); height: 2.6em;',
       '  display: inline-flex; align-items: center; gap: .1em; padding: 0 .45em; box-sizing: border-box;',
-      '  background: rgba(22,24,30,.42); border: 1px solid rgba(255,255,255,.10); border-radius: 999px;',
-      '  backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);',
-      '  box-shadow: 0 6px 18px rgba(0,0,0,.22); }',
+      '  background: ' + PANEL + '; border: 1px solid ' + PANEL_BORDER + '; border-radius: 999px;',
+      '  box-shadow: 0 6px 18px rgba(0,0,0,.28); }',
       B + ' .glasstv-topnav__item { appearance: none; border: 0; background: none; cursor: pointer;',
       '  color: rgba(255,255,255,.85); padding: .34em .85em; border-radius: 999px;',
       '  font-size: .95em; font-weight: 700; line-height: 1.1; white-space: nowrap;',
       '  transition: background .18s ease; }',
       B + ' .glasstv-topnav__item.focus, ' + B + ' .glasstv-topnav__item.hover {',
-      '  background: rgba(255,255,255,.16) !important; color: #fff; }',
+      '  background: rgba(255,255,255,.14) !important; color: #fff; }',
       B + ' .glasstv-topnav__item.is-active { background: rgba(255,255,255,.22) !important; color: #fff; }',
       B + ' .glasstv-topnav__item--icon { padding: .3em .55em; display: inline-flex; align-items: center; }',
       B + ' .glasstv-topnav__item--icon svg { width: 1.25em; height: 1.25em; }',
 
-      /* --- правый блок: часы --- */
+      /* --- часы: такая же непрозрачная пилюля справа --- */
       B + ' .glasstv-clock { position: absolute; right: 1.1em; top: .46em; z-index: 20;',
       '  height: 2.6em; display: inline-flex; align-items: center; padding: 0 .9em; box-sizing: border-box;',
-      '  background: rgba(22,24,30,.42); border: 1px solid rgba(255,255,255,.10); border-radius: 999px;',
-      '  backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);',
-      '  box-shadow: 0 6px 18px rgba(0,0,0,.22);',
+      '  background: ' + PANEL + '; border: 1px solid ' + PANEL_BORDER + '; border-radius: 999px;',
+      '  box-shadow: 0 6px 18px rgba(0,0,0,.28);',
       '  color: #fff; font-size: 1em; font-weight: 700; font-variant-numeric: tabular-nums; }',
 
       /* --- hero-баннер --- */
@@ -137,14 +141,15 @@
       B + ' .glasstv-hero__content { position: absolute; left: 2.2em; bottom: 1.9em; right: 40%; z-index: 2;',
       '  display: flex; flex-direction: column; align-items: flex-start; gap: .45em; }',
       B + ' .glasstv-hero__badge { padding: .18em .7em; border-radius: 999px; font-size: .8em; font-weight: 800;',
-      '  letter-spacing: .06em; color: #fff; background: rgba(255,255,255,.16);',
-      '  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }',
+      '  letter-spacing: .06em; color: #fff; background: rgba(255,255,255,.16); }',
       B + ' .glasstv-hero__logo { max-height: 5.2em; max-width: 60%; object-fit: contain; object-position: left; }',
       B + ' .glasstv-hero__title { font-size: 2.3em; font-weight: 800; line-height: 1.08; color: #fff;',
       '  text-shadow: 0 2px 14px rgba(0,0,0,.45); }',
-      B + ' .glasstv-hero__meta { font-size: 1.02em; font-weight: 600; color: rgba(255,255,255,.78); }',
-      B + ' .glasstv-hero__overview { font-size: .95em; line-height: 1.4; color: rgba(255,255,255,.66);',
-      '  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }',
+      B + ' .glasstv-hero__meta { font-size: 1.02em; font-weight: 600; color: rgba(255,255,255,.78);',
+      '  text-shadow: 0 1px 2px rgba(0,0,0,.45); }',
+      B + ' .glasstv-hero__overview { font-size: .95em; line-height: 1.4; color: rgba(255,255,255,.7);',
+      '  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;',
+      '  text-shadow: 0 1px 2px rgba(0,0,0,.45); }',
       B + ' .glasstv-hero__play { margin-top: .5em; padding: .55em 1.6em; border-radius: 999px;',
       '  background: #fff; color: #000; font-size: 1.05em; font-weight: 800; cursor: pointer;',
       '  transition: transform .16s ease, box-shadow .16s ease; }',
@@ -156,19 +161,58 @@
       '  background: rgba(255,255,255,.35); transition: background .2s ease; }',
       B + ' .glasstv-hero__dot.is-on { background: #fff; }',
 
-      /* --- карточки: горизонтальный режим + фокус + рейтинг --- */
+      /* --- карточки: горизонтальный режим, фокус, штатный рейтинг --- */
       B + '.glasstv-backdrop .items-line .card, ' + B + '.glasstv-backdrop .category-full .card { width: 19em !important; }',
-      B + '.glasstv-backdrop .items-line .card .card__img, ' + B + '.glasstv-backdrop .category-full .card .card__img {',
-      '  padding-bottom: 56.25% !important; }',
+      B + '.glasstv-backdrop .items-line .card__view, ' + B + '.glasstv-backdrop .category-full .card__view {',
+      '  padding-bottom: 56.25% !important; height: 0 !important; }',
+      B + '.glasstv-backdrop .items-line .card__img, ' + B + '.glasstv-backdrop .category-full .card__img {',
+      '  position: absolute !important; top: 0; left: 0; right: 0; bottom: 0;',
+      '  padding-bottom: 0 !important; height: 100% !important; }',
       B + ' .card { transition: transform .18s ease, box-shadow .18s ease; }',
       B + ' .card.focus, ' + B + ' .card.hover { transform: scale(1.05); z-index: 5;',
       '  box-shadow: 0 10px 28px rgba(0,0,0,.45); }',
       B + ' .card .card__img { border-radius: .55em; }',
-      B + ' .glasstv-rate { position: absolute; top: .5em; right: .5em; z-index: 3;',
-      '  padding: .12em .55em; border-radius: 999px; font-size: .85em; font-weight: 800; color: #fff;',
-      '  background: rgba(12,14,20,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }',
-      B + ' .glasstv-rate--high { background: rgba(46,160,67,.75); }',
-      B + ' .glasstv-rate--mid { background: rgba(188,140,20,.75); }'
+      /* штатный бейдж рейтинга в стиле пилюли */
+      B + ' .card__vote { position: absolute !important; top: .5em !important; right: .5em !important;',
+      '  left: auto !important; bottom: auto !important; z-index: 3;',
+      '  padding: .12em .55em !important; border-radius: 999px !important;',
+      '  font-size: .85em !important; font-weight: 800 !important; color: #fff !important;',
+      '  background: rgba(12,14,20,.6) !important; line-height: 1.5 !important; }',
+
+      /* --- страница фильма в стиле snack/Apple TV --- */
+      B + ' .full-start { background: #000; }',
+      B + ' .full-start__background { left: 0 !important; top: 0 !important; width: 100% !important;',
+      '  height: 100% !important; object-fit: cover !important; -webkit-mask-image: none !important;',
+      '  mask-image: none !important; }',
+      /* затемнение снизу и слева, чтобы текст читался */
+      B + ' .full-start:after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 100%;',
+      '  pointer-events: none; z-index: 0;',
+      '  background: linear-gradient(to top, #000 0%, rgba(0,0,0,.55) 28%, rgba(0,0,0,0) 60%),',
+      '  linear-gradient(to right, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 58%); }',
+      B + ' .full-start-new__left { display: none !important; }',
+      B + ' .full-start-new__right { margin: 0 !important; padding: 0 !important; background: none !important;',
+      '  border-radius: 0 !important; box-shadow: none !important; width: 100% !important; max-width: none !important;',
+      '  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }',
+      B + ' .full-start-new { padding: 0 3.5em 2em !important; }',
+      B + ' .full-start-new__body { min-height: 62vh; display: flex; align-items: flex-end;',
+      '  position: relative; z-index: 1; }',
+      B + ' .full-start-new__head, ' + B + ' .full-start-new__details, ' + B + ' .full-start-new__tagline {',
+      '  display: none !important; }',
+      B + ' .full-start-new__title { font-size: 3.4em !important; line-height: 1.05 !important;',
+      '  font-weight: 800 !important; letter-spacing: -.02em; margin-bottom: .25em !important;',
+      '  max-width: 65%; text-shadow: 0 2px 16px rgba(0,0,0,.5);',
+      '  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }',
+      B + ' .full-start-new__description { font-size: 1.05em; line-height: 1.45; color: rgba(235,235,245,.88);',
+      '  max-width: 46em; text-shadow: 0 1px 2px rgba(0,0,0,.45); }',
+      B + ' .full-start-new__rate-line { display: flex; flex-wrap: wrap; align-items: center; gap: .8em;',
+      '  margin-bottom: .4em; }',
+      B + ' .full-start__rate { background: none !important; border: 0 !important; padding: 0 !important;',
+      '  font-weight: 700; color: #fff; }',
+      /* кнопки: «Смотреть» белой пилюлей, остальные тёмные */
+      B + ' .full-start-new__buttons .full-start__button { border-radius: 999px !important;',
+      '  background: rgba(28,30,38,.85) !important; box-shadow: none !important; }',
+      B + ' .full-start-new__buttons .button--play { background: #fff !important; color: #000 !important; }',
+      B + ' .full-start-new__buttons .full-start__button.focus { transform: scale(1.05); }'
     ].join('\n');
   }
 
@@ -207,7 +251,6 @@
     if (sourceNode && triggerNative(sourceNode)) return;
     var item = menuItem(action);
     if (item) { triggerNative(item); return; }
-    /* запасной путь: прямой Activity.push */
     try {
       var S = Lampa.Storage, source = S.field('source');
       if (action === 'movie' || action === 'tv' || action === 'anime') {
@@ -224,7 +267,6 @@
     } catch (e) { }
   }
 
-  /* привязка клика/пульта к элементу */
   function bindAction(btn, fn) {
     if (!btn) return;
     var busy = false;
@@ -253,8 +295,6 @@
   /* ============================================================
      Боковая панель (замена штатного меню)
      ============================================================ */
-  var sidebarBuilt = false;
-
   function buildSidebar() {
     var menu = qs('.menu');
     if (!menu) return false;
@@ -290,9 +330,8 @@
       }
     });
 
-    sidebarBuilt = added > 0;
     syncSidebarActive();
-    return sidebarBuilt;
+    return added > 0;
   }
 
   function syncSidebarActive() {
@@ -311,6 +350,7 @@
     var bar = qs('.glasstv-sidebar');
     if (!bar && !buildSidebar()) return;
     bar = qs('.glasstv-sidebar');
+    if (!bar) return;
     bar.classList.add('is-open');
     document.body.classList.add('glasstv-nav-open');
     syncSidebarActive();
@@ -366,17 +406,16 @@
      Верхняя панель + часы
      ============================================================ */
   var TOPNAV_ITEMS = [
-    { action: 'main', label: 'Главная' },
-    { action: 'movie', label: 'Фильмы' },
-    { action: 'tv', label: 'Сериалы' },
-    { action: 'cartoon', label: 'Мультфильмы' },
+    { action: 'main',     label: 'Главная' },
+    { action: 'movie',    label: 'Фильмы' },
+    { action: 'tv',       label: 'Сериалы' },
+    { action: 'cartoon',  label: 'Мультфильмы' },
     { action: 'favorite', label: 'Избранное' },
-    { action: 'history', label: 'История' }
+    { action: 'history',  label: 'История' }
   ];
 
   var ICONS = {
     search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>',
-    favorite: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
     settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
   };
 
@@ -403,7 +442,6 @@
 
     TOPNAV_ITEMS.forEach(function (def) {
       var src = menuItem(def.action);
-      /* пункт показываем, только если он есть в реальном меню */
       if (!src || src.classList.contains('hidden')) return;
       var btn = document.createElement('div');
       btn.className = 'glasstv-topnav__item selector';
@@ -432,7 +470,6 @@
       else try { Lampa.Activity.push({ component: 'settings' }); } catch (e) { }
     });
 
-    /* часы */
     var old = qs('.glasstv-clock', head);
     if (old) old.remove();
     if (flagOn(K.clock)) {
@@ -716,30 +753,20 @@
   }
 
   /* ============================================================
-     Карточки: бекдропы + рейтинг
+     Карточки: только подмена картинки на бекдроп
+     (рейтинг стилизуем CSS — штатный бейдж уже есть)
      ============================================================ */
   function processCards(root) {
+    if (!flagOn(K.backdrop, 'on')) return;
     qsa('.card:not([data-glasstv])', root).forEach(function (card) {
       card.setAttribute('data-glasstv', '1');
       var data = cardData(card);
-      if (!data) return;
-
-      if (flagOn(K.backdrop, 'on') && data.backdrop_path) {
-        var img = qs('.card__img', card);
-        if (img) {
-          var url = tmdbImg('w780', data.backdrop_path);
-          if (img.tagName === 'IMG') img.src = url;
-          else img.style.backgroundImage = 'url(' + url + ')';
-        }
-      }
-
-      if (flagOn(K.rating, 'on') && data.vote_average > 0 && !qs('.glasstv-rate', card)) {
-        var view = qs('.card__view', card) || card;
-        var rate = document.createElement('div');
-        var v = Math.round(data.vote_average * 10) / 10;
-        rate.className = 'glasstv-rate' + (v >= 7 ? ' glasstv-rate--high' : v >= 5.5 ? ' glasstv-rate--mid' : '');
-        rate.textContent = v.toFixed(1);
-        view.appendChild(rate);
+      if (!data || !data.backdrop_path) return;
+      var img = qs('.card__img', card);
+      if (img) {
+        var url = tmdbImg('w780', data.backdrop_path);
+        if (img.tagName === 'IMG') img.src = url;
+        else img.style.backgroundImage = 'url(' + url + ')';
       }
     });
   }
@@ -788,7 +815,6 @@
     param(K.interval, 'select', { '5': '5 сек', '8': '8 сек', '12': '12 сек', '20': '20 сек' }, '8',
       'Скорость ротации', 'Пауза между слайдами баннера');
     param(K.backdrop, 'trigger', null, 'on', 'Горизонтальные карточки', 'Бекдропы вместо вертикальных постеров');
-    param(K.rating, 'trigger', null, 'on', 'Рейтинг на карточках', 'Бейдж с оценкой TMDB');
     param(K.clock, 'trigger', null, 'on', 'Часы', 'Часы в правом верхнем углу');
   }
 
