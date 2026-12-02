@@ -2,7 +2,7 @@
   'use strict';
 
   /* ============================================================
-     Glass TV v8 — лёгкая тема для Lampa
+     Glass TV v9 — лёгкая тема для Lampa
      Модули: верхняя панель + часы · боковое меню (сдвигает
      контент) · hero-баннер (только постеры) · карточки ·
      страница фильма в стиле Apple TV + встроенный full_hero
@@ -54,8 +54,12 @@
      ============================================================ */
   function buildCss() {
     var B = 'body.' + BODY_CLASS;
-    var PANEL = '#14161c';          /* непрозрачная панель, как у snack */
-    var PANEL_BORDER = 'rgba(255,255,255,.07)';
+    /* стекло как в оригинальном agnative */
+    var PANEL = 'rgba(22,24,30,.28)';
+    var PANEL_BORDER = 'rgba(255,255,255,.10)';
+    var PANEL_SHADOW = 'inset 0 1px 0 rgba(255,255,255,.10), 0 8px 18px rgba(0,0,0,.12)';
+    var GLASS = 'backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);';
+    var GLASS_BIG = 'backdrop-filter: blur(22px) saturate(140%) !important; -webkit-backdrop-filter: blur(22px) saturate(140%) !important;';
     return [
       /* --- базовый фон и прозрачные шапки --- */
       B + ' .head, ' + B + ' .head__body, ' + B + ' .head__wrapper, ' + B + ' .head__layer {',
@@ -70,7 +74,8 @@
       B + ' .head__menu-icon, ' + B + ' .head__back-icon, ' + B + ' .head__back {',
       '  width: 2.6em; height: 2.6em; min-width: 2.6em; border-radius: 50%; box-sizing: border-box;',
       '  display: inline-flex; align-items: center; justify-content: center; overflow: hidden;',
-      '  background: ' + PANEL + '; border: 1px solid ' + PANEL_BORDER + '; }',
+      '  background: ' + PANEL + '; border: 1px solid ' + PANEL_BORDER + '; ' + GLASS,
+      '  box-shadow: ' + PANEL_SHADOW + '; }',
       B + ' .head__menu-icon svg, ' + B + ' .head__back-icon svg, ' + B + ' .head__back svg {',
       '  width: 1.15em; height: 1.15em; flex: 0 0 auto; }',
 
@@ -85,16 +90,14 @@
       'body.' + BODY_CLASS + ' { background: #0d0f13 !important; }',
       B + ' .background { opacity: .85; }',
 
-      /* --- аккуратная тёмная полоса под верхнюю панель --- */
-      B + ' .head:after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6em;',
-      '  background: linear-gradient(to bottom, rgba(0,0,0,.72), rgba(0,0,0,0));',
-      '  pointer-events: none; z-index: 11; }',
+      /* --- без тёмной полосы под шапкой: стеклу нужен живой фон --- */
       B + ' .head__body { z-index: 12 !important; }',
 
       /* --- панели поверх (настройки, модалки, селекты): непрозрачные и выше --- */
       B + ' .settings__content, ' + B + ' .modal__content, ' + B + ' .selectbox__content,',
       B + ' .settings__body, ' + B + ' .modal__body, ' + B + ' .selectbox__body {',
-      '  background: #14161c !important; box-shadow: 0 14px 36px rgba(0,0,0,.4) !important; }',
+      '  background: rgba(18,20,26,.55) !important; box-shadow: 0 14px 36px rgba(0,0,0,.35) !important;',
+      '  border: 1px solid ' + PANEL_BORDER + ' !important; ' + GLASS_BIG + ' }',
       B + ' .settings, ' + B + ' .modal, ' + B + ' .selectbox { z-index: 60 !important; }',
       B + ' .settings__head, ' + B + ' .modal__head { background: transparent !important; }',
 
@@ -108,8 +111,9 @@
       /* --- боковая панель: непрозрачная, скруглённая, как у snack --- */
       B + ' .glasstv-sidebar { position: fixed; left: .9em; top: 4.4em; bottom: .9em; width: 15em; z-index: 25;',
       '  display: flex; flex-direction: column; padding: .8em .6em; box-sizing: border-box;',
-      '  background: ' + PANEL + '; border: 1px solid ' + PANEL_BORDER + '; border-radius: 1.2em;',
-      '  box-shadow: 0 14px 36px rgba(0,0,0,.4);',
+      '  background: rgba(22,24,30,.42); border: 1px solid ' + PANEL_BORDER + '; border-radius: 1.2em;',
+      '  backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%);',
+      '  box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 14px 36px rgba(0,0,0,.3);',
       '  transform: translateX(-115%); transition: transform .28s cubic-bezier(.22,.61,.36,1);',
       '  overflow-y: auto; }',
       B + ' .glasstv-sidebar.is-open { transform: translateX(0); }',
@@ -130,8 +134,8 @@
       B + ' .glasstv-topnav { position: absolute; left: 0; right: 0; top: .46em; margin: 0 auto;',
       '  z-index: 20; width: max-content; max-width: calc(100vw - 26em); height: 2.6em;',
       '  display: inline-flex; align-items: center; gap: .1em; padding: 0 .45em; box-sizing: border-box;',
-      '  background: ' + PANEL + '; border: 1px solid ' + PANEL_BORDER + '; border-radius: 999px;',
-      '  box-shadow: 0 6px 18px rgba(0,0,0,.28); }',
+      '  background: ' + PANEL + '; border: 1px solid ' + PANEL_BORDER + '; border-radius: 999px; ' + GLASS,
+      '  box-shadow: ' + PANEL_SHADOW + '; }',
       B + ' .glasstv-topnav__item { appearance: none; border: 0; background: none; cursor: pointer;',
       '  color: rgba(255,255,255,.85); padding: .34em .85em; border-radius: 999px;',
       '  font-size: .95em; font-weight: 700; line-height: 1.1; white-space: nowrap;',
@@ -145,8 +149,8 @@
       /* --- часы: такая же непрозрачная пилюля справа --- */
       B + ' .glasstv-clock { position: absolute; right: 1.1em; top: .46em; z-index: 20;',
       '  height: 2.6em; display: inline-flex; align-items: center; padding: 0 .9em; box-sizing: border-box;',
-      '  background: ' + PANEL + '; border: 1px solid ' + PANEL_BORDER + '; border-radius: 999px;',
-      '  box-shadow: 0 6px 18px rgba(0,0,0,.28);',
+      '  background: ' + PANEL + '; border: 1px solid ' + PANEL_BORDER + '; border-radius: 999px; ' + GLASS,
+      '  box-shadow: ' + PANEL_SHADOW + ';',
       '  color: #fff; font-size: 1em; font-weight: 700; font-variant-numeric: tabular-nums; }',
 
       /* --- hero-баннер --- */
@@ -205,13 +209,14 @@
       /* --- страница фильма в стиле snack/Apple TV --- */
       B + ' .full-start { background: #000; }',
       B + ' .full-start__background { left: 0 !important; top: 0 !important; width: 100% !important;',
-      '  height: 100% !important; object-fit: cover !important; -webkit-mask-image: none !important;',
+      '  height: 100vh !important; object-fit: cover !important; -webkit-mask-image: none !important;',
       '  mask-image: none !important; }',
-      /* затемнение снизу и слева, чтобы текст читался */
-      B + ' .full-start:after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 100%;',
+      /* затемнение баннера сразу при открытии: градиент привязан к телу баннера, а не к длинной странице */
+      B + ' .full-start-new__body:after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 100%;',
       '  pointer-events: none; z-index: 0;',
       '  background: linear-gradient(to top, rgba(0,0,0,.92) 0%, rgba(0,0,0,.6) 30%, rgba(0,0,0,.22) 52%, rgba(0,0,0,0) 72%),',
       '  linear-gradient(to right, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 55%); }',
+      B + ' .full-start-new__right { position: relative !important; z-index: 1 !important; }',
       B + ' .full-start-new__left { display: none !important; }',
       B + ' .full-start-new__right { margin: 0 !important; padding: 0 !important; background: none !important;',
       '  border-radius: 0 !important; box-shadow: none !important; width: 100% !important; max-width: none !important;',
@@ -405,9 +410,14 @@
       back: function () { try { Lampa.Controller.toggle('content'); } catch (e) { } }
     });
 
-    /* штатное меню перенаправляем в нашу панель */
+    /* штатное меню перенаправляем в нашу панель; повторный бургер — закрывает её */
     Lampa.Controller.add('menu', {
-      toggle: function () { try { Lampa.Controller.toggle('glasstv_sidebar'); } catch (e) { } },
+      toggle: function () {
+        var cur = null;
+        try { var en = Lampa.Controller.enabled && Lampa.Controller.enabled(); cur = en && en.name; } catch (e) { }
+        if (cur === 'glasstv_sidebar') { try { Lampa.Controller.toggle('content'); } catch (e) { } }
+        else { try { Lampa.Controller.toggle('glasstv_sidebar'); } catch (e) { } }
+      },
       update: function () { },
       left: function () { try { Lampa.Controller.toggle('glasstv_sidebar'); } catch (e) { } },
       right: function () { try { Lampa.Controller.toggle('content'); } catch (e) { } },
