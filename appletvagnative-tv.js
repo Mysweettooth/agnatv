@@ -2,7 +2,7 @@
   'use strict';
 
   /* ============================================================
-     Glass TV v7 — лёгкая тема для Lampa
+     Glass TV v8 — лёгкая тема для Lampa
      Модули: верхняя панель + часы · боковое меню (сдвигает
      контент) · hero-баннер (только постеры) · карточки ·
      страница фильма в стиле Apple TV + встроенный full_hero
@@ -66,8 +66,7 @@
       '  display: flex !important; align-items: center; gap: .6em; overflow: visible !important; }',
 
       /* --- штатные элементы шапки прячем всё, кроме бургера, стрелки и наших панелей --- */
-      B + ' .head__body > *:not(.head__back-icon):not(.head__back):not(.head__menu-icon)',
-      '  :not(.glasstv-topnav):not(.glasstv-clock) { display: none !important; }',
+      B + ' .head__body > *:not(.head__back-icon):not(.head__back):not(.head__menu-icon):not(.glasstv-topnav):not(.glasstv-clock) { display: none !important; }',
       B + ' .head__menu-icon, ' + B + ' .head__back-icon, ' + B + ' .head__back {',
       '  width: 2.6em; height: 2.6em; min-width: 2.6em; border-radius: 50%; box-sizing: border-box;',
       '  display: inline-flex; align-items: center; justify-content: center; overflow: hidden;',
@@ -211,14 +210,14 @@
       /* затемнение снизу и слева, чтобы текст читался */
       B + ' .full-start:after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 100%;',
       '  pointer-events: none; z-index: 0;',
-      '  background: linear-gradient(to top, #000 0%, rgba(0,0,0,.55) 28%, rgba(0,0,0,0) 60%),',
-      '  linear-gradient(to right, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 58%); }',
+      '  background: linear-gradient(to top, rgba(0,0,0,.92) 0%, rgba(0,0,0,.6) 30%, rgba(0,0,0,.22) 52%, rgba(0,0,0,0) 72%),',
+      '  linear-gradient(to right, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 55%); }',
       B + ' .full-start-new__left { display: none !important; }',
       B + ' .full-start-new__right { margin: 0 !important; padding: 0 !important; background: none !important;',
       '  border-radius: 0 !important; box-shadow: none !important; width: 100% !important; max-width: none !important;',
       '  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }',
       B + ' .full-start-new { padding: 0 3.5em 2em !important; }',
-      B + ' .full-start-new__body { min-height: 62vh; display: flex; align-items: flex-end;',
+      B + ' .full-start-new__body { min-height: 62vh; display: flex; align-items: stretch;',
       '  position: relative; z-index: 1; }',
       B + ' .full-start-new__tagline { display: none !important; }',
       B + ' .full-start-new__title { font-size: 3.4em !important; line-height: 1.05 !important;',
@@ -231,14 +230,8 @@
       '  margin-bottom: .4em; }',
       B + ' .full-start__rate { background: none !important; border: 0 !important; padding: 0 !important;',
       '  font-weight: 700; color: #fff; }',
-      /* кнопки: «Смотреть» белой пилюлей, остальные тёмные с белым текстом */
-      B + ' .full-start-new__buttons .full-start__button { border-radius: 999px !important;',
-      '  background: rgba(28,30,38,.85) !important; color: #fff !important; box-shadow: none !important; }',
-      B + ' .full-start-new__buttons .full-start__button svg { fill: currentColor !important;',
-      '  stroke: currentColor !important; }',
-      B + ' .full-start-new__buttons .button--play { background: #fff !important; color: #000 !important; }',
-      B + ' .full-start-new__buttons .button--play svg { fill: #000 !important; stroke: #000 !important; }',
-      B + ' .full-start-new__buttons .full-start__button.focus { transform: scale(1.05); }',
+      /* кнопки — штатные полупрозрачные, как в оригинальном full_hero */
+      B + ' .full-start-new__buttons .full-start__button.focus { transform: scale(1.06); }',
 
       /* --- описание переносится наверх встроенным модулем full_hero, оригинал прячем --- */
       B + ' .full-descr__text { display: none !important; }'
@@ -900,6 +893,21 @@
         setTimeout(function () { buildSidebar(); buildTopnav(); }, 300);
       });
       mo.observe(menu, { childList: true, subtree: true });
+    }
+
+    /* если Lampa перерисует шапку (страница фильма и т.п.) — возвращаем пилюлю и часы */
+    var headEl = qs('.head__body') || qs('.head');
+    if (headEl && typeof MutationObserver === 'function') {
+      var headTimer = null;
+      var ho = new MutationObserver(function () {
+        if (headTimer) return;
+        headTimer = setTimeout(function () {
+          headTimer = null;
+          var h = qs('.head__body') || qs('.head');
+          if (h && !qs('.glasstv-topnav', h)) buildTopnav();
+        }, 250);
+      });
+      ho.observe(headEl, { childList: true, subtree: false });
     }
   }
 
