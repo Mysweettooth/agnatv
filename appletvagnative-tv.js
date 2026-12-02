@@ -2,7 +2,7 @@
   'use strict';
 
   /* ============================================================
-     Glass TV v2 — лёгкая тема для Lampa
+     Glass TV v3 — лёгкая тема для Lampa
      Модули: верхняя панель + часы · боковое меню (сдвигает
      контент) · hero-баннер (только постеры) · карточки ·
      страница фильма в стиле Apple TV.
@@ -76,6 +76,17 @@
       '  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;',
       '  mask-image: none !important; -webkit-mask-image: none !important; }',
       B + ' .wrap__content { transition: margin-left .28s cubic-bezier(.22,.61,.36,1) !important; }',
+
+      /* --- тёмный фон страницы --- */
+      'body.' + BODY_CLASS + ' { background: #0d0f13 !important; }',
+      B + ' .background { display: none !important; }',
+
+      /* --- панели поверх (настройки, модалки, селекты): непрозрачные и выше --- */
+      B + ' .settings__content, ' + B + ' .modal__content, ' + B + ' .selectbox__content,',
+      B + ' .settings__body, ' + B + ' .modal__body, ' + B + ' .selectbox__body {',
+      '  background: #14161c !important; box-shadow: 0 14px 36px rgba(0,0,0,.4) !important; }',
+      B + ' .settings, ' + B + ' .modal, ' + B + ' .selectbox { z-index: 60 !important; }',
+      B + ' .settings__head, ' + B + ' .modal__head { background: transparent !important; }',
 
       /* --- штатное меню прячем: его заменяет наша панель --- */
       B + ' .wrap__left, ' + B + ' .menu, ' + B + ' .menu__content, ' + B + ' .menu .menu__list {',
@@ -168,10 +179,12 @@
       B + '.glasstv-backdrop .items-line .card__img, ' + B + '.glasstv-backdrop .category-full .card__img {',
       '  position: absolute !important; top: 0; left: 0; right: 0; bottom: 0;',
       '  padding-bottom: 0 !important; height: 100% !important; }',
-      B + ' .card { transition: transform .18s ease, box-shadow .18s ease; }',
-      B + ' .card.focus, ' + B + ' .card.hover { transform: scale(1.05); z-index: 5;',
-      '  box-shadow: 0 10px 28px rgba(0,0,0,.45); }',
+      B + ' .card { transition: transform .18s ease; }',
+      B + ' .card.focus, ' + B + ' .card.hover { transform: scale(1.05); z-index: 5; box-shadow: none !important; }',
       B + ' .card .card__img { border-radius: .55em; }',
+      /* штатная белая рамка фокуса — скругляем под картинку, тень вокруг неё */
+      B + ' .card.focus .card__view:after, ' + B + ' .card.hover .card__view:after {',
+      '  border-radius: .55em !important; box-shadow: 0 10px 28px rgba(0,0,0,.45) !important; }',
       /* штатный бейдж рейтинга в стиле пилюли */
       B + ' .card__vote { position: absolute !important; top: .5em !important; right: .5em !important;',
       '  left: auto !important; bottom: auto !important; z-index: 3;',
@@ -584,12 +597,14 @@
     heroItems = [];
     var scope = qs('.activity--active .scroll__content') || qs('.scroll__content');
     if (!scope) return;
-    var line = qs('.items-line', scope);
-    if (!line) return;
-    var cards = qsa('.card', line);
-    for (var i = 0; i < cards.length && heroItems.length < 5; i++) {
-      var data = cardData(cards[i]);
-      if (data && data.id && data.backdrop_path) heroItems.push(data);
+    /* берём кандидатов из первых строк, пока не наберём 5 с бекдропами */
+    var lines = qsa('.items-line', scope).slice(0, 4);
+    for (var l = 0; l < lines.length && heroItems.length < 5; l++) {
+      var cards = qsa('.card', lines[l]);
+      for (var i = 0; i < cards.length && heroItems.length < 5; i++) {
+        var data = cardData(cards[i]);
+        if (data && data.id && data.backdrop_path) heroItems.push(data);
+      }
     }
   }
 
