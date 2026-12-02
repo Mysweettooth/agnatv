@@ -2,7 +2,7 @@
   'use strict';
 
   /* ============================================================
-     Glass TV v4 — лёгкая тема для Lampa
+     Glass TV v5 — лёгкая тема для Lampa
      Модули: верхняя панель + часы · боковое меню (сдвигает
      контент) · hero-баннер (только постеры) · карточки ·
      страница фильма в стиле Apple TV.
@@ -59,16 +59,18 @@
       B + ' .head, ' + B + ' .head__body, ' + B + ' .head__wrapper, ' + B + ' .head__layer {',
       '  background: transparent !important; box-shadow: none !important; border: none !important;',
       '  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }',
-      B + ' .head__body { position: relative !important; z-index: 12 !important; height: 0 !important;',
-      '  min-height: 0 !important; padding: 0 !important; overflow: visible !important; }',
+      B + ' .head__body { position: relative !important; z-index: 12 !important;',
+      '  height: auto !important; min-height: 0 !important; padding: .46em 1.1em !important;',
+      '  display: flex !important; align-items: center; gap: .6em; overflow: visible !important; }',
 
       /* --- штатные иконки шапки прячем: их заменяют наши панели --- */
-      B + ' .head__actions, ' + B + ' .head__time, ' + B + ' .head__title, ' + B + ' .head__logo-icon {',
-      '  display: none !important; }',
-      B + ' .head__menu-icon { position: absolute; left: 1.1em; top: .46em; z-index: 21;',
-      '  width: 2.6em; height: 2.6em; border-radius: 50%; display: inline-flex;',
-      '  align-items: center; justify-content: center;',
+      B + ' .head__actions, ' + B + ' .head__time, ' + B + ' .head__title, ' + B + ' .head__logo-icon,',
+      B + ' .head__split { display: none !important; }',
+      B + ' .head__menu-icon, ' + B + ' .head__back-icon {',
+      '  width: 2.6em; height: 2.6em; min-width: 2.6em; border-radius: 50%; box-sizing: border-box;',
+      '  display: inline-flex; align-items: center; justify-content: center; overflow: hidden;',
       '  background: ' + PANEL + '; border: 1px solid ' + PANEL_BORDER + '; }',
+      B + ' .head__menu-icon svg, ' + B + ' .head__back-icon svg { width: 1.15em; height: 1.15em; flex: 0 0 auto; }',
 
       B + ' .wrap__content, ' + B + ' .layer--height, ' + B + ' .layer--width,',
       B + ' .wrap__content > *, ' + B + ' .layer--height > *, ' + B + ' .layer--width > * {',
@@ -227,10 +229,13 @@
       '  margin-bottom: .4em; }',
       B + ' .full-start__rate { background: none !important; border: 0 !important; padding: 0 !important;',
       '  font-weight: 700; color: #fff; }',
-      /* кнопки: «Смотреть» белой пилюлей, остальные тёмные */
+      /* кнопки: «Смотреть» белой пилюлей, остальные тёмные с белым текстом */
       B + ' .full-start-new__buttons .full-start__button { border-radius: 999px !important;',
-      '  background: rgba(28,30,38,.85) !important; box-shadow: none !important; }',
+      '  background: rgba(28,30,38,.85) !important; color: #fff !important; box-shadow: none !important; }',
+      B + ' .full-start-new__buttons .full-start__button svg { fill: currentColor !important;',
+      '  stroke: currentColor !important; }',
       B + ' .full-start-new__buttons .button--play { background: #fff !important; color: #000 !important; }',
+      B + ' .full-start-new__buttons .button--play svg { fill: #000 !important; stroke: #000 !important; }',
       B + ' .full-start-new__buttons .full-start__button.focus { transform: scale(1.05); }'
     ].join('\n');
   }
