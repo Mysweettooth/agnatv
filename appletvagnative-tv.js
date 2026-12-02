@@ -2,7 +2,7 @@
   'use strict';
 
   /* ============================================================
-     Glass TV v3 — лёгкая тема для Lampa
+     Glass TV v4 — лёгкая тема для Lampa
      Модули: верхняя панель + часы · боковое меню (сдвигает
      контент) · hero-баннер (только постеры) · карточки ·
      страница фильма в стиле Apple TV.
@@ -77,9 +77,15 @@
       '  mask-image: none !important; -webkit-mask-image: none !important; }',
       B + ' .wrap__content { transition: margin-left .28s cubic-bezier(.22,.61,.36,1) !important; }',
 
-      /* --- тёмный фон страницы --- */
+      /* --- живой фон Lampa оставляем, только чуть затемняем страницу --- */
       'body.' + BODY_CLASS + ' { background: #0d0f13 !important; }',
-      B + ' .background { display: none !important; }',
+      B + ' .background { opacity: .85; }',
+
+      /* --- аккуратная тёмная полоса под верхнюю панель --- */
+      B + ' .head:after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6em;',
+      '  background: linear-gradient(to bottom, rgba(0,0,0,.72), rgba(0,0,0,0));',
+      '  pointer-events: none; z-index: 11; }',
+      B + ' .head__body { z-index: 12 !important; }',
 
       /* --- панели поверх (настройки, модалки, селекты): непрозрачные и выше --- */
       B + ' .settings__content, ' + B + ' .modal__content, ' + B + ' .selectbox__content,',
