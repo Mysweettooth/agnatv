@@ -2,7 +2,7 @@
   'use strict';
 
   /* ============================================================
-     Glass TV v10 — лёгкая тема для Lampa
+     Glass TV v11 — лёгкая тема для Lampa
      Модули: верхняя панель + часы · боковое меню (сдвигает
      контент) · hero-баннер (только постеры) · карточки ·
      страница фильма в стиле Apple TV + встроенный full_hero
@@ -74,8 +74,10 @@
       B + ' .head__menu-icon, ' + B + ' .head__back-icon, ' + B + ' .head__back {',
       '  width: 2.6em; height: 2.6em; min-width: 2.6em; border-radius: 50%; box-sizing: border-box;',
       '  display: inline-flex; align-items: center; justify-content: center; overflow: hidden;',
-      '  background: none !important; border: none !important; box-shadow: none !important;',
-      '  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }',
+      '  background: rgba(12,14,20,.55) !important; border: 1px solid rgba(255,255,255,.14) !important;',
+      '  margin: 0 0 0 .15em !important; flex: 0 0 auto;',
+      '  backdrop-filter: blur(10px) saturate(140%); -webkit-backdrop-filter: blur(10px) saturate(140%);',
+      '  box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 6px 14px rgba(0,0,0,.18) !important; }',
       B + ' .head__menu-icon svg, ' + B + ' .head__back-icon svg, ' + B + ' .head__back svg {',
       '  width: 1.15em; height: 1.15em; flex: 0 0 auto; }',
 
@@ -94,10 +96,17 @@
       B + ' .head__body { z-index: 12 !important; }',
 
       /* --- панели поверх (настройки, модалки, селекты): непрозрачные и выше --- */
-      B + ' .settings__content, ' + B + ' .modal__content, ' + B + ' .selectbox__content,',
+      B + ' .settings__content, ' + B + ' .modal__content, ' + B + ' .selectbox__content {',
+      '  background: rgba(16,18,24,.48) !important; box-shadow: 0 14px 36px rgba(0,0,0,.35) !important;',
+      '  border: 1px solid ' + PANEL_BORDER + ' !important; border-radius: 1.2em !important; ' + GLASS_BIG + ' }',
+      /* внутренние слои — прозрачные, иначе двойная рамка */
       B + ' .settings__body, ' + B + ' .modal__body, ' + B + ' .selectbox__body {',
-      '  background: rgba(15,17,23,.82) !important; box-shadow: 0 14px 36px rgba(0,0,0,.35) !important;',
-      '  border: 1px solid ' + PANEL_BORDER + ' !important; ' + GLASS_BIG + ' }',
+      '  background: transparent !important; border: none !important; box-shadow: none !important; }',
+      /* пункты настроек — плитки, как в agnative */
+      B + ' .settings__content .settings__item { background: rgba(255,255,255,.07) !important;',
+      '  border-radius: .9em !important; margin-bottom: .45em !important; }',
+      B + ' .settings__content .settings__item.focus, ' + B + ' .settings__content .settings__item.hover {',
+      '  background: rgba(255,255,255,.16) !important; }',
       B + ' .settings, ' + B + ' .modal, ' + B + ' .selectbox { z-index: 60 !important; }',
       B + ' .settings__head, ' + B + ' .modal__head { background: transparent !important; }',
 
@@ -186,25 +195,50 @@
       '  background: rgba(255,255,255,.35); transition: background .2s ease; }',
       B + ' .glasstv-hero__dot.is-on { background: #fff; }',
 
-      /* --- карточки: горизонтальный режим, фокус, штатный рейтинг --- */
+      /* --- карточки: горизонтальные, стиль agnative --- */
       B + '.glasstv-backdrop .items-line .card, ' + B + '.glasstv-backdrop .category-full .card { width: 19em !important; }',
       B + '.glasstv-backdrop .items-line .card__view, ' + B + '.glasstv-backdrop .category-full .card__view {',
-      '  padding-bottom: 56.25% !important; height: 0 !important; }',
+      '  padding-bottom: 52% !important; height: 0 !important; }',
       B + '.glasstv-backdrop .items-line .card__img, ' + B + '.glasstv-backdrop .category-full .card__img {',
       '  position: absolute !important; top: 0; left: 0; right: 0; bottom: 0;',
       '  padding-bottom: 0 !important; height: 100% !important; }',
-      B + ' .card { transition: transform .18s ease; }',
-      B + ' .card.focus, ' + B + ' .card.hover { transform: scale(1.05); z-index: 5; box-shadow: none !important; }',
-      B + ' .card .card__img { border-radius: .55em; }',
-      /* штатная белая рамка фокуса — скругляем под картинку, тень вокруг неё */
-      B + ' .card.focus .card__view:after, ' + B + ' .card.hover .card__view:after {',
-      '  border-radius: .55em !important; box-shadow: 0 10px 28px rgba(0,0,0,.45) !important; }',
+      B + ' .card { transition: transform .22s ease; }',
+      B + ' .card.focus, ' + B + ' .card.hover { transform: scale(1.045); z-index: 5; box-shadow: none !important; }',
+      /* скругление и мягкая тень */
+      B + ' .card .card__view { border-radius: 1.05em !important; overflow: hidden !important;',
+      '  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 14px rgba(0,0,0,.14), 0 12px 28px rgba(0,0,0,.16) !important; }',
+      B + ' .card .card__img { border-radius: 1.05em !important; }',
+      /* штатную толстую рамку фокуса выключаем совсем */
+      B + ' .card .card__view:after, ' + B + ' .card.focus:after { display: none !important; content: none !important;',
+      '  border: none !important; box-shadow: none !important; }',
+      /* мягкое полупрозрачное свечение фокуса, как у agnative */
+      B + ' .card.focus .card__view { box-shadow: inset 0 1px 0 rgba(255,255,255,.22),',
+      '  0 0 0 2px rgba(120,160,255,.75), 0 18px 42px rgba(0,0,0,.3) !important; }',
+      /* градиент снизу карточки под текст */
+      B + ' .card .card__view:before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 62%;',
+      '  z-index: 1; pointer-events: none; border-radius: 0 0 1.05em 1.05em;',
+      '  background: linear-gradient(to top, rgba(8,10,14,.82) 0%, rgba(8,10,14,.35) 55%, rgba(8,10,14,0) 100%); }',
       /* штатный бейдж рейтинга в стиле пилюли */
       B + ' .card__vote { position: absolute !important; top: .5em !important; right: .5em !important;',
       '  left: auto !important; bottom: auto !important; z-index: 3;',
       '  padding: .12em .55em !important; border-radius: 999px !important;',
       '  font-size: .85em !important; font-weight: 800 !important; color: #fff !important;',
       '  background: rgba(12,14,20,.6) !important; line-height: 1.5 !important; }',
+      /* название и мета поверх картинки (наш оверлей из JS), штатный текст под карточкой прячем */
+      B + ' .card > .card__title, ' + B + ' .card > .card__age { display: none !important; }',
+      B + ' .card__gtv-overlay { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; pointer-events: none;',
+      '  padding: 1.6em .95em .7em; border-radius: 0 0 1.05em 1.05em; box-sizing: border-box; }',
+      B + ' .card__gtv-title { color: #fff; font-size: .98em; font-weight: 800; line-height: 1.15;',
+      '  text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 2px 8px rgba(0,0,0,.85);',
+      '  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }',
+      B + ' .card__gtv-meta { color: rgba(255,255,255,.9); font-size: .76em; margin-top: .25em; line-height: 1.25;',
+      '  text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 2px 6px rgba(0,0,0,.85); }',
+      /* бейдж типа слева сверху, как nfx-card-logo у agnative */
+      B + ' .card__gtv-badge { position: absolute; top: .6em; left: .7em; z-index: 4; pointer-events: none;',
+      '  padding: .3em .8em; border-radius: .9em; background: rgba(12,14,20,.62);',
+      '  border: 1px solid rgba(255,255,255,.12); color: rgba(255,255,255,.96);',
+      '  font-size: .72em; font-weight: 800; letter-spacing: .05em;',
+      '  backdrop-filter: blur(10px) saturate(140%); -webkit-backdrop-filter: blur(10px) saturate(140%); }',
 
       /* --- страница фильма в стиле snack/Apple TV --- */
       B + ' .full-start { background: #0d0f13; }',
@@ -565,7 +599,6 @@
   var heroIndex = 0;
   var heroTimer = null;
   var logoCache = {};
-  var heroControllerPatched = false;
 
   function isOnMainPage() {
     try {
@@ -671,7 +704,6 @@
 
     renderHeroSlide(0);
     startHeroRotation();
-    patchHeroRouting();
   }
 
   function renderHeroSlide(idx) {
@@ -739,53 +771,8 @@
     heroIndex = 0;
   }
 
-  /* навигация пультом: head <-> hero <-> контент */
-  function patchHeroRouting() {
-    if (heroControllerPatched) return;
-    if (!window.Lampa || !Lampa.Controller || !window.$) return;
-    heroControllerPatched = true;
-
-    Lampa.Controller.add('glasstv_hero', {
-      toggle: function () {
-        var hero = qs('.glasstv-hero');
-        var btn = qs('.glasstv-hero__play', hero || document);
-        if (!hero || !btn) { try { Lampa.Controller.toggle('content'); } catch (e) { } return; }
-        Lampa.Controller.collectionSet($(hero));
-        Lampa.Controller.collectionFocus(btn, $(hero));
-      },
-      update: function () { },
-      up: function () {
-        if (window.Navigator && Navigator.canmove && Navigator.canmove('up')) { Navigator.move('up'); return; }
-        try { Lampa.Controller.toggle('head'); } catch (e) { }
-      },
-      down: function () {
-        if (window.Navigator && Navigator.canmove && Navigator.canmove('down')) { Navigator.move('down'); return; }
-        try { Lampa.Controller.toggle('content'); } catch (e) { }
-      },
-      left: function () {
-        if (heroItems.length > 1 && heroIndex > 0) { renderHeroSlide(heroIndex - 1); startHeroRotation(); return; }
-        try { Lampa.Controller.toggle('glasstv_sidebar'); } catch (e) { }
-      },
-      right: function () {
-        if (heroItems.length > 1) { renderHeroSlide(heroIndex + 1); startHeroRotation(); }
-      },
-      back: function () { try { Lampa.Controller.toggle('content'); } catch (e) { } }
-    });
-
-    /* подменяем маршрутизацию head <-> content, когда hero на месте */
-    var origToggle2 = Lampa.Controller.toggle.bind(Lampa.Controller);
-    Lampa.Controller.toggle = function (name) {
-      try {
-        if (name && qs('.glasstv-hero')) {
-          var en = Lampa.Controller.enabled && Lampa.Controller.enabled();
-          var cur = en && en.name;
-          if (name === 'head' && (cur === 'items_line' || cur === 'content')) name = 'glasstv_hero';
-          else if (name === 'content' && cur === 'head') name = 'glasstv_hero';
-        }
-      } catch (e) { }
-      return origToggle2(name);
-    };
-  }
+  /* навигация у hero — штатная: кнопка «Смотреть» обычный .selector внутри
+     контента, Lampa сама доводит до неё фокус и крутит страницу вверх/вниз */
 
   /* ============================================================
      Карточки: только подмена картинки на бекдроп
@@ -802,6 +789,22 @@
         var url = tmdbImg('w780', data.backdrop_path);
         if (img.tagName === 'IMG') img.src = url;
         else img.style.backgroundImage = 'url(' + url + ')';
+      }
+      /* бейдж типа + оверлей с названием поверх картинки, как у agnative */
+      var view = qs('.card__view', card);
+      if (view) {
+        var badge = document.createElement('div');
+        badge.className = 'card__gtv-badge';
+        badge.textContent = itemType(data) === 'tv' ? 'СЕРИАЛ' : 'ФИЛЬМ';
+        view.appendChild(badge);
+        var year = (data.release_date || data.first_air_date || '').slice(0, 4);
+        var genres = (data.genres || []).map(function (g) { return g && g.name; }).filter(Boolean).slice(0, 2).join(', ');
+        var ov = document.createElement('div');
+        ov.className = 'card__gtv-overlay';
+        ov.innerHTML = '<div class="card__gtv-title"></div><div class="card__gtv-meta"></div>';
+        qs('.card__gtv-title', ov).textContent = data.title || data.name || '';
+        qs('.card__gtv-meta', ov).textContent = [year, genres].filter(Boolean).join('  ·  ');
+        view.appendChild(ov);
       }
     });
   }
