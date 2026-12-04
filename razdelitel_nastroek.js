@@ -1,7 +1,6 @@
 (function () {
     'use strict';
 
-    // Штатные разделы самой Lampa
     var BASE_COMPONENTS = [
         'account',
         'interface',
@@ -67,12 +66,14 @@
                 var content = settingsRoot.find('.settings__content');
                 applyFilter(content);
 
-                Lampa.Controller.collectionSet(content);
+                Lampa.Controller.collectionSet(content, false, true);
                 Lampa.Controller.collectionFocus(switcher[0], content);
             });
 
             switcher.on('hover:hover hover:touch', function () {
-                Lampa.Navigator.focused(switcher[0]);
+                if (typeof Navigator !== 'undefined' && Navigator.focused) {
+                    Navigator.focused(switcher[0]);
+                }
             });
 
             head.append(switcher);
@@ -98,9 +99,7 @@
                 ensureSwitcher(root);
                 applyFilter(content);
 
-                // Передаём .settings__content вместо .settings__body,
-                // чтобы пульт мог подниматься на кликер в шапке
-                Lampa.Controller.collectionSet(content);
+                Lampa.Controller.collectionSet(content, false, true);
 
                 var firstVisible = content.find('.settings__body .settings-folder:visible').first();
                 if (firstVisible.length) {
@@ -109,7 +108,6 @@
             };
         }
 
-        // Скрываем кликер, когда проваливаемся внутрь конкретного раздела настроек
         Lampa.Settings.listener.follow('open', function (e) {
             var root = Lampa.Settings.render();
             if (e.name !== 'main' && switcher) {
