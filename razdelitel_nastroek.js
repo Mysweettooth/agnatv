@@ -17,6 +17,17 @@
 
     var mode = 'main'; // 'main' | 'plugins'
     var switcher = null;
+    var lastToggle = 0;
+
+    function injectStyles() {
+        if ($('#settings-switch-style').length) return;
+        $('head').append(
+            '<style id="settings-switch-style">' +
+                '.settings-folder.ss-hidden { display: none !important; }' +
+                '.settings-mode-switch.focus { background: #fff !important; color: #000 !important; }' +
+            '</style>'
+        );
+    }
 
     function getLabel() {
         return mode === 'main' ? '⚙ Основные' : '🧩 Расширения';
@@ -29,11 +40,26 @@
             var isBase = BASE_COMPONENTS.indexOf(comp) !== -1;
 
             if ((mode === 'main' && isBase) || (mode === 'plugins' && !isBase)) {
-                $item.show();
+                $item.removeClass('ss-hidden');
             } else {
-                $item.hide();
+                $item.addClass('ss-hidden');
             }
         });
+    }
+
+    function toggleMode(settingsRoot) {
+        var now = Date.now();
+        if (now - lastToggle < 200) return;
+        lastToggle = now;
+
+        mode = mode === 'main' ? 'plugins' : 'main';
+        if (switcher) switcher.text(getLabel());
+
+        var content = settingsRoot.find('.settings__content');
+        applyFilter(content);
+
+        Lampa.Controller.collectionSet(content, false, true);
+        if (switcher) Lampa.Controller.collectionFocus(switcher[0], content);
     }
 
     function ensureSwitcher(settingsRoot) {
@@ -52,22 +78,17 @@
                 '<div class="selector settings-mode-switch" style="' +
                     'padding: 0.45em 0.9em;' +
                     'border-radius: 0.5em;' +
-                    'background: rgba(255,255,255,0.12);' +
+                    'background: rgba(255,255,255,0.14);' +
                     'font-size: 0.95em;' +
                     'white-space: nowrap;' +
                     'cursor: pointer;' +
                 '"></div>'
             );
 
-            switcher.on('hover:enter', function () {
-                mode = mode === 'main' ? 'plugins' : 'main';
-                switcher.text(getLabel());
-
-                var content = settingsRoot.find('.settings__content');
-                applyFilter(content);
-
-                Lampa.Controller.collectionSet(content, false, true);
-                Lampa.Controller.collectionFocus(switcher[0], content);
+            switcher.on('hover:enter click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                toggleMode(settingsRoot);
             });
 
             switcher.on('hover:hover hover:touch', function () {
@@ -87,34 +108,28 @@
         if (window.settings_switch_plugin) return;
         window.settings_switch_plugin = true;
 
-        var mainObj = Lampa.Settings.main && Lampa.Settings.main();
-        if (mainObj && mainObj.active) {
-            var origActive = mainObj.active;
-            mainObj.active = function () {
-                origActive.call(this);
+        injectStyles();
 
-                var root = Lampa.Settings.render();
+        Lampa.Settings.listener.follow('open', function (e) {
+            var root = Lampa.Settings.render();
+
+            if (e.name !== 'main') {
+                if (switcher) switcher.hide();
+                return;
+            }
+
+            setTimeout(function () {
                 var content = root.find('.settings__content');
-
                 ensureSwitcher(root);
                 applyFilter(content);
 
                 Lampa.Controller.collectionSet(content, false, true);
 
-                var firstVisible = content.find('.settings__body .settings-folder:visible').first();
+                var firstVisible = content.find('.settings__body .settings-folder:not(.ss-hidden)').first();
                 if (firstVisible.length) {
                     Lampa.Controller.collectionFocus(firstVisible[0], content);
                 }
-            };
-        }
-
-        Lampa.Settings.listener.follow('open', function (e) {
-            var root = Lampa.Settings.render();
-            if (e.name !== 'main' && switcher) {
-                switcher.hide();
-            } else if (e.name === 'main') {
-                ensureSwitcher(root);
-            }
+            }, 0);
         });
     }
 
