@@ -23,7 +23,6 @@
         if ($('#settings-switch-style').length) return;
         $('head').append(
             '<style id="settings-switch-style">' +
-                '.settings-folder.ss-hidden { display: none !important; }' +
                 '.settings-mode-switch.focus { background: #fff !important; color: #000 !important; }' +
             '</style>'
         );
@@ -33,16 +32,18 @@
         return mode === 'main' ? '⚙ Основные' : '🧩 Расширения';
     }
 
-    function applyFilter(content) {
-        content.find('.settings__body .settings-folder').each(function () {
+    function applyFilter(settingsRoot) {
+        settingsRoot.find('.settings-folder').each(function () {
             var $item = $(this);
             var comp = $item.data('component');
             var isBase = BASE_COMPONENTS.indexOf(comp) !== -1;
 
             if ((mode === 'main' && isBase) || (mode === 'plugins' && !isBase)) {
                 $item.removeClass('ss-hidden');
+                this.style.removeProperty('display');
             } else {
                 $item.addClass('ss-hidden');
+                this.style.setProperty('display', 'none', 'important');
             }
         });
     }
@@ -56,7 +57,7 @@
         if (switcher) switcher.text(getLabel());
 
         var content = settingsRoot.find('.settings__content');
-        applyFilter(content);
+        applyFilter(settingsRoot);
 
         Lampa.Controller.collectionSet(content, false, true);
         if (switcher) Lampa.Controller.collectionFocus(switcher[0], content);
@@ -121,11 +122,11 @@
             setTimeout(function () {
                 var content = root.find('.settings__content');
                 ensureSwitcher(root);
-                applyFilter(content);
+                applyFilter(root);
 
                 Lampa.Controller.collectionSet(content, false, true);
 
-                var firstVisible = content.find('.settings__body .settings-folder:not(.ss-hidden)').first();
+                var firstVisible = root.find('.settings-folder:not(.ss-hidden)').first();
                 if (firstVisible.length) {
                     Lampa.Controller.collectionFocus(firstVisible[0], content);
                 }
