@@ -5,7 +5,7 @@
     window.full_hero_custom_plugin = true;
     window.full_hero_plugin = true;
 
-    var VERSION = '1.2.0';
+    var VERSION = '1.2.1';
     var DEBUG = false;
 
     function log(message, data) {
@@ -93,9 +93,6 @@
         '    padding: 0.28em 0.45em;',
         '    opacity: 0.9;',
         '}',
-        '.full-start-new__head .rate--tmdb > div:last-child { color: #21d07a; }',
-        '.full-start-new__head .rate--imdb > div:last-child { color: #f5c518; }',
-        '.full-start-new__head .rate--kp > div:last-child { color: #ff7a18; }',
         '.full-start-new__head .fh-cub-rating {',
         '    padding: 0.24em 0.45em;',
         '}',
@@ -261,6 +258,15 @@
 
         if (workingCubBase) raw.push(workingCubBase);
 
+        // Встроенный CubProxy в Lampac (если Lampa открыта с собственного сервера Lampac)
+        try {
+            var origin = window.location && window.location.origin;
+            var host = window.location && window.location.hostname;
+            if (origin && /^https?:\/\//i.test(origin) && host && host.indexOf('lampa.mx') === -1 && host.indexOf('github.io') === -1) {
+                raw.push(origin + '/cub');
+            }
+        } catch (e) {}
+
         if (window.Lampa && Lampa.Manifest) {
             if (Lampa.Manifest.cub_alive) raw.push(Lampa.Manifest.cub_alive);
             if (Lampa.Manifest.cub_domain) raw.push(Lampa.Manifest.cub_domain);
@@ -271,8 +277,8 @@
             }
         }
 
-        // Актуальные живые зеркала CUB (на случай если cub_domain недоступен или устарел)
-        var fallbacks = ['cub.black', 'cub.best', 'cubnotrip.top', 'cub.red', 'durex.monster'];
+        // Актуальные живые зеркала CUB
+        var fallbacks = ['cub.black', 'cub.best', 'cubnotrip.top', 'cub.red'];
         for (var f = 0; f < fallbacks.length; f++) raw.push(fallbacks[f]);
 
         var out = [];
@@ -280,8 +286,7 @@
         for (var i = 0; i < raw.length; i++) {
             var item = String(raw[i] || '').trim().replace(/\/+$/, '');
             if (!item) continue;
-            // Пропускаем заведомо мёртвый cub.rip
-            if (item.indexOf('cub.rip') !== -1) continue;
+            if (item.indexOf('durex.monster') !== -1) continue;
             if (!/^https?:\/\//i.test(item)) item = protocol + item;
             if (!seen[item]) {
                 seen[item] = true;
@@ -1207,6 +1212,8 @@
         });
 
         box.classList.remove('fh-reactions-empty');
+        box.classList.remove('hide');
+        box.style.display = '';
         box.innerHTML = '';
 
         var bases = getCubBases();
@@ -1275,43 +1282,131 @@
         }
 
         var bases = getCubBases();
-        var index = 0;
+        if (!bases.length) {
+            finish([], false);
+            return;
+        }
 
-        function requestUrl(url, onSuccess, onError) {
-            if (window.Lampa && typeof Lampa.Reguest === 'function') {
+        function parseReactionsPayload(raw) {
+            var data = raw;
+            if (typeof data === 'string') {
+                try { data = JSON.parse(data); } catch (e) { return null; }
+            }
+            if (data && Array.isArray(data.result)) return data.result;
+            return null;
+        }
+
+        function probeXhr(url, onSuccess, onError) {
+            var done = false;
+            function fail() {
+                if (done) return;
+                done = true;
+                onError();
+            }
+            try {
+                var xhr = new XMLHttpRequest();
+                xhr.open('GET', url, true);
+                xhr.timeout = 4500;
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState !== 4 || done) return;
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        var parsed = parseReactionsPayload(xhr.responseText);
+                        if (parsed) {
+                            done = true;
+                            onSuccess(parsed);
+                            return;
+                        }
+                    }
+                    fail();
+                };
+                xhr.onerror = fail;
+                xhr.ontimeout = fail;
+                xhr.send();
+            } catch (e) {
+                fail();
+            }
+        }
+
+        function probeReguestNative(url, onSuccess, onError) {
+            if (!window.Lampa || typeof Lampa.Reguest !== 'function') {
+                onError();
+                return;
+            }
+            try {
                 var net = new Lampa.Reguest();
-                net.timeout(5000);
-                net.silent(url, onSuccess, onError, false, { timeout: 5000 });
-            } else if (window.fetch) {
-                fetch(url).then(function (r) {
-                    if (!r.ok) throw new Error('HTTP ' + r.status);
-                    return r.json();
-                }).then(onSuccess, onError);
-            } else {
+                net.timeout(4500);
+                var fn = typeof net['native'] === 'function' ? net['native'] : net.silent;
+                fn.call(net, url, function (raw) {
+                    var parsed = parseReactionsPayload(raw);
+                    if (parsed) onSuccess(parsed);
+                    else onError();
+                }, onError, false, { dataType: 'text', timeout: 4500 });
+            } catch (e) {
                 onError();
             }
         }
 
-        function tryMirror() {
-            if (index >= bases.length) {
-                finish([], false);
-                return;
+        var settled = false;
+        var isAndroid = !!(window.Lampa && Lampa.Platform && typeof Lampa.Platform.is === 'function' && Lampa.Platform.is('android'));
+
+        // Запускаем опрос всех живых зеркал и Lampac CubProxy ПАРАЛЛЕЛЬНО —
+        // первый ответивший побеждает за ~200 мс вместо последовательного ожидания таймаутов.
+        var tasks = [];
+        for (var i = 0; i < bases.length; i++) {
+            tasks.push({ base: bases[i], useNative: isAndroid });
+            if (isAndroid) tasks.push({ base: bases[i], useNative: false });
+        }
+        // Если Lampa.Api.sources.cub.reactionsGet доступен и не отключён, тоже пробуем его
+        var canUseApi = !!(window.Lampa && Lampa.Api && Lampa.Api.sources && Lampa.Api.sources.cub &&
+            typeof Lampa.Api.sources.cub.reactionsGet === 'function' &&
+            !(window.lampa_settings && window.lampa_settings.disable_features && window.lampa_settings.disable_features.reactions));
+
+        var remaining = tasks.length + (canUseApi ? 1 : 0);
+        var fallbackEmpty = false;
+
+        function onAttemptFail() {
+            remaining--;
+            if (!settled && remaining <= 0) {
+                settled = true;
+                finish([], fallbackEmpty);
             }
-            var base = bases[index++];
-            var url = base + '/api/reactions/get/' + key;
-            requestUrl(url, function (json) {
-                if (json && Array.isArray(json.result)) {
-                    workingCubBase = base;
-                    finish(json.result, true);
-                } else {
-                    tryMirror();
-                }
-            }, function () {
-                tryMirror();
-            });
         }
 
-        tryMirror();
+        function onAttemptSuccess(base, list) {
+            if (settled) return;
+            if (list.length > 0) {
+                settled = true;
+                if (base) workingCubBase = base;
+                finish(list, true);
+            } else {
+                // Сервер ответил 200 OK с пустым списком — запоминаем, но даём шанс другим зеркалам если это был прокси-заглушка
+                fallbackEmpty = true;
+                if (base && !workingCubBase) workingCubBase = base;
+                onAttemptFail();
+            }
+        }
+
+        if (canUseApi) {
+            try {
+                Lampa.Api.sources.cub.reactionsGet({ method: method, id: id }, function (res) {
+                    var parsed = parseReactionsPayload(res);
+                    if (parsed) onAttemptSuccess('', parsed);
+                    else onAttemptFail();
+                });
+            } catch (e) {
+                onAttemptFail();
+            }
+        }
+
+        for (var t = 0; t < tasks.length; t++) {
+            (function (task) {
+                var url = task.base + '/api/reactions/get/' + key;
+                var runner = task.useNative ? probeReguestNative : probeXhr;
+                runner(url, function (list) {
+                    onAttemptSuccess(task.base, list);
+                }, onAttemptFail);
+            })(tasks[t]);
+        }
     }
 
     function ensureNativeReactions(fullStart, movie, eventReactions, root, methodOverride) {
@@ -1325,6 +1420,8 @@
         var existingBox = fullStart.querySelector('.full-start-new__reactions');
         if (existingBox && existingBox.querySelector('.reaction')) {
             existingBox.classList.remove('fh-reactions-empty');
+            existingBox.classList.remove('hide');
+            existingBox.style.display = '';
             var imgs = existingBox.querySelectorAll('.reaction__icon');
             var fallbackBases = getCubBases();
             for (var i = 0; i < imgs.length; i++) {
@@ -1346,7 +1443,7 @@
             return;
         }
 
-        // Иначе скрываем пустую заглушку «Реакций пока нет» и догружаем реакции напрямую с живых зеркал CUB
+        // Иначе скрываем пустую заглушку «Реакций пока нет» и догружаем реакции напрямую с живых зеркал CUB / Lampac CubProxy
         var box = ensureReactionsContainer(fullStart);
         if (box) box.classList.add('fh-reactions-empty');
 
