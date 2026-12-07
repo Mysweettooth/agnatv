@@ -7,6 +7,12 @@
     var STYLE_ID = 'agnative-hero-snow-style';
     var BG_CANVAS_ID = 'agnative-bg-snow-canvas';
     var DECORATED_ATTR = 'data-hero-festive-mounted';
+    var SETTINGS_COMPONENT = 'agnative_winter';
+
+    var KEY_MODE = 'agnative_winter_mode';
+    var KEY_DENSITY = 'agnative_winter_snow_density';
+    var KEY_HERO_GARLAND = 'agnative_winter_hero_garland';
+    var KEY_TOPNAV_GARLAND = 'agnative_winter_topnav_garland';
 
     var COLORS = [
         { core: '#fff2f6', glow: '#ff4d79' }, // ruby / pink-red
@@ -14,6 +20,44 @@
         { core: '#fffbe6', glow: '#ffd24c' }, // warm gold
         { core: '#ebfff4', glow: '#4dff9a' }  // emerald green
     ];
+
+    var snowController = null;
+
+    function getField(key, fallback) {
+        try {
+            if (window.Lampa && Lampa.Storage) {
+                var val = Lampa.Storage.get(key, fallback);
+                return val === undefined || val === null ? fallback : val;
+            }
+        } catch (e) {}
+        return fallback;
+    }
+
+    function isWinterActive() {
+        var mode = String(getField(KEY_MODE, 'on'));
+        if (mode === 'off') return false;
+        if (mode === 'auto') {
+            var month = new Date().getMonth(); // 0 = Jan, 11 = Dec
+            return month === 11 || month === 0;
+        }
+        return true;
+    }
+
+    function getSnowDensity() {
+        var d = String(getField(KEY_DENSITY, 'medium'));
+        if (d === 'off') return 0;
+        if (d === 'light') return 0.55;
+        if (d === 'heavy') return 1.65;
+        return 1.0;
+    }
+
+    function isHeroGarlandEnabled() {
+        return !!getField(KEY_HERO_GARLAND, true);
+    }
+
+    function isTopnavGarlandEnabled() {
+        return !!getField(KEY_TOPNAV_GARLAND, false);
+    }
 
     function injectStyles() {
         if (document.getElementById(STYLE_ID)) return;
@@ -124,7 +168,7 @@
     }
 
     function mountBackgroundSnow() {
-        if (document.getElementById(BG_CANVAS_ID) || !document.body) return;
+        if (snowController || !document.body) return;
 
         var canvas = document.createElement('canvas');
         canvas.id = BG_CANVAS_ID;
@@ -140,6 +184,7 @@
         var height = 0;
         var dpr = 1;
         var lastTime = 0;
+        var rafId = null;
 
         function resize() {
             dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -169,22 +214,39 @@
             };
         }
 
-        resize();
-        var targetCount = Math.max(55, Math.min(110, Math.round((width * height) / 14000)));
-        for (var i = 0; i < targetCount; i++) {
-            particles.push(createParticle(true));
+        function rebuildParticles() {
+            var mult = isWinterActive() ? getSnowDensity() : 0;
+            if (mult <= 0) {
+                particles = [];
+                ctx.clearRect(0, 0, width, height);
+                canvas.style.display = 'none';
+                return;
+            }
+            canvas.style.display = 'block';
+            var baseCount = Math.max(55, Math.min(110, Math.round((width * height) / 14000)));
+            var targetCount = Math.round(baseCount * mult);
+            particles = [];
+            for (var i = 0; i < targetCount; i++) {
+                particles.push(createParticle(true));
+            }
         }
+
+        resize();
+        rebuildParticles();
 
         var resizeTimer = null;
         window.addEventListener('resize', function () {
             if (resizeTimer) clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(resize, 150);
+            resizeTimer = setTimeout(function () {
+                resize();
+                rebuildParticles();
+            }, 150);
         });
 
         function tick(now) {
-            window.requestAnimationFrame(tick);
+            rafId = window.requestAnimationFrame(tick);
 
-            if (document.hidden || document.querySelector('.player')) {
+            if (!particles.length || document.hidden || document.querySelector('.player')) {
                 lastTime = now;
                 return;
             }
@@ -229,11 +291,15 @@
             }
         }
 
-        window.requestAnimationFrame(tick);
+        rafId = window.requestAnimationFrame(tick);
+
+        snowController = {
+            refresh: rebuildParticles
+        };
     }
 
-    function buildFrostSVG(frostEl, hero) {
-        var width = hero.clientWidth || 960;
+    function buildFrostSVG(frostEl, target) {
+        var width = target.clientWidth || 960;
         var height = 72;
         var svgNS = 'http://www.w3.org/2000/svg';
 
@@ -262,7 +328,6 @@
         defs.appendChild(rightCorner);
         svg.appendChild(defs);
 
-        // Soft icy frost glow in top-left and top-right corners
         var rectL = document.createElementNS(svgNS, 'rect');
         rectL.setAttribute('x', '0');
         rectL.setAttribute('y', '0');
@@ -280,7 +345,6 @@
         rectR.setAttribute('fill', 'url(#agnative-frost-corner-r)');
         svg.appendChild(rectR);
 
-        // Delicate frost crystal sparkles near the top rim
         var sparkleCount = Math.max(14, Math.round(width / 60));
         for (var i = 0; i < sparkleCount; i++) {
             var sx = (width * (i + 0.5)) / sparkleCount + (Math.sin(i * 4.3) * 14);
@@ -300,13 +364,13 @@
         frostEl.appendChild(svg);
     }
 
-    function buildGarlandSVG(container, hero) {
-        var width = hero.clientWidth || 960;
-        var cs = window.getComputedStyle(hero);
-        var radius = parseFloat(cs.borderTopLeftRadius) || 24;
-        radius = Math.max(12, Math.min(radius, 48));
+    function buildGarlandSVG(container, target, compact) {
+        var width = target.clientWidth || 960;
+        var cs = window.getComputedStyle(target);
+        var radius = parseFloat(cs.borderTopLeftRadius) || (compact ? 18 : 24);
+        radius = Math.max(10, Math.min(radius, 48));
 
-        var height = Math.max(44, Math.ceil(radius + 18));
+        var height = Math.max(38, Math.ceil(radius + 16));
         container.style.height = height + 'px';
 
         var inset = 2.5;
@@ -381,11 +445,11 @@
         }
 
         var span = (rightX - r) - (leftX + r);
-        var spacing = 34;
-        var count = Math.max(8, Math.round(span / spacing));
+        var spacing = compact ? 28 : 34;
+        var count = Math.max(6, Math.round(span / spacing));
         for (i = 0; i <= count; i++) {
             var frac = i / count;
-            var sag = Math.sin(frac * Math.PI) * 1.5;
+            var sag = Math.sin(frac * Math.PI) * (compact ? 1.0 : 1.5);
             points.push({
                 x: (leftX + r) + span * frac,
                 y: topY + sag
@@ -415,13 +479,13 @@
             var halo = document.createElementNS(svgNS, 'circle');
             halo.setAttribute('cx', pt.x.toFixed(1));
             halo.setAttribute('cy', pt.y.toFixed(1));
-            halo.setAttribute('r', '9.5');
+            halo.setAttribute('r', compact ? '7.5' : '9.5');
             halo.setAttribute('fill', 'url(#agnative-bulb-glow-' + colorIdx + ')');
 
             var core = document.createElementNS(svgNS, 'circle');
             core.setAttribute('cx', pt.x.toFixed(1));
             core.setAttribute('cy', pt.y.toFixed(1));
-            core.setAttribute('r', '2.1');
+            core.setAttribute('r', compact ? '1.8' : '2.1');
             core.setAttribute('fill', col.core);
 
             g.appendChild(halo);
@@ -433,51 +497,152 @@
         container.appendChild(svg);
     }
 
-    function decorateHero(hero) {
-        if (!hero || hero.getAttribute(DECORATED_ATTR) === '1') return;
-        hero.setAttribute(DECORATED_ATTR, '1');
+    function undecorateTarget(target) {
+        if (!target) return;
+        target.removeAttribute(DECORATED_ATTR);
+        var oldFrost = target.querySelectorAll('.agnative-hero-frost');
+        var oldGarland = target.querySelectorAll('.agnative-hero-garland');
+        for (var i = 0; i < oldFrost.length; i++) oldFrost[i].remove();
+        for (var j = 0; j < oldGarland.length; j++) oldGarland[j].remove();
+    }
 
-        var frost = document.createElement('div');
-        frost.className = 'agnative-hero-frost';
+    function decorateTarget(target, withFrost, compact) {
+        if (!target || target.getAttribute(DECORATED_ATTR) === '1') return;
+        target.setAttribute(DECORATED_ATTR, '1');
+
+        var frost = null;
+        if (withFrost) {
+            frost = document.createElement('div');
+            frost.className = 'agnative-hero-frost';
+            target.appendChild(frost);
+            buildFrostSVG(frost, target);
+        }
 
         var garland = document.createElement('div');
         garland.className = 'agnative-hero-garland';
-
-        hero.appendChild(frost);
-        hero.appendChild(garland);
-
-        buildFrostSVG(frost, hero);
-        buildGarlandSVG(garland, hero);
+        target.appendChild(garland);
+        buildGarlandSVG(garland, target, compact);
 
         var resizeTimer = null;
         function handleResize() {
-            if (!document.body.contains(hero)) return;
+            if (!document.body.contains(target) || target.getAttribute(DECORATED_ATTR) !== '1') return;
             if (resizeTimer) clearTimeout(resizeTimer);
             resizeTimer = setTimeout(function () {
-                buildFrostSVG(frost, hero);
-                buildGarlandSVG(garland, hero);
+                if (frost) buildFrostSVG(frost, target);
+                buildGarlandSVG(garland, target, compact);
             }, 120);
         }
 
         if (window.ResizeObserver) {
             var ro = new window.ResizeObserver(handleResize);
-            ro.observe(hero);
+            ro.observe(target);
         } else {
             window.addEventListener('resize', handleResize);
         }
     }
 
-    function scanForHero() {
+    function syncDecorations() {
+        var active = isWinterActive();
+        var heroOn = active && isHeroGarlandEnabled();
+        var topnavOn = active && isTopnavGarlandEnabled();
+
         var heroes = document.querySelectorAll('.agnative-hero');
         for (var i = 0; i < heroes.length; i++) {
-            decorateHero(heroes[i]);
+            if (heroOn) decorateTarget(heroes[i], true, false);
+            else undecorateTarget(heroes[i]);
         }
+
+        var topnavs = document.querySelectorAll('.agnative-topnav-shell__inner');
+        for (var j = 0; j < topnavs.length; j++) {
+            if (topnavOn) decorateTarget(topnavs[j], false, true);
+            else undecorateTarget(topnavs[j]);
+        }
+
+        if (snowController) snowController.refresh();
+    }
+
+    function registerSettings() {
+        if (!window.Lampa || !Lampa.SettingsApi) return;
+
+        Lampa.SettingsApi.addComponent({
+            component: SETTINGS_COMPONENT,
+            name: 'Зимний эффект',
+            icon: '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/><line x1="19.1" y1="4.9" x2="4.9" y2="19.1"/></svg>'
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: SETTINGS_COMPONENT,
+            param: {
+                name: KEY_MODE,
+                type: 'select',
+                values: {
+                    on: 'Включён',
+                    auto: 'Авто (декабрь–январь)',
+                    off: 'Выключен'
+                },
+                default: 'on'
+            },
+            field: {
+                name: 'Режим работы',
+                description: 'Включить всегда, автоматически зимой или отключить'
+            },
+            onChange: syncDecorations
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: SETTINGS_COMPONENT,
+            param: {
+                name: KEY_DENSITY,
+                type: 'select',
+                values: {
+                    light: 'Лёгкий',
+                    medium: 'Средний',
+                    heavy: 'Снегопад',
+                    off: 'Без снега'
+                },
+                default: 'medium'
+            },
+            field: {
+                name: 'Плотность снега за баннером',
+                description: 'Количество снежинок и боке на заднем плане'
+            },
+            onChange: syncDecorations
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: SETTINGS_COMPONENT,
+            param: {
+                name: KEY_HERO_GARLAND,
+                type: 'trigger',
+                default: true
+            },
+            field: {
+                name: 'Гирлянда и иней на Hero-баннере',
+                description: 'Светящиеся огоньки и морозная кайма на главном баннере'
+            },
+            onChange: syncDecorations
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: SETTINGS_COMPONENT,
+            param: {
+                name: KEY_TOPNAV_GARLAND,
+                type: 'trigger',
+                default: false
+            },
+            field: {
+                name: 'Гирлянда на верхней панели',
+                description: 'Добавить гирляндочку на верхнюю пилюлю навигации'
+            },
+            onChange: syncDecorations
+        });
     }
 
     function init() {
         injectStyles();
+        registerSettings();
         mountBackgroundSnow();
-        scanForHero();
+        syncDecorations();
 
         if (window.MutationObserver && document.body) {
             var checkQueued = false;
@@ -488,7 +653,7 @@
                         checkQueued = true;
                         window.requestAnimationFrame(function () {
                             checkQueued = false;
-                            scanForHero();
+                            syncDecorations();
                         });
                         break;
                     }
@@ -500,7 +665,7 @@
         if (window.Lampa && Lampa.Listener) {
             Lampa.Listener.follow('activity', function (e) {
                 if (e.type === 'start' || e.type === 'ready') {
-                    setTimeout(scanForHero, 150);
+                    setTimeout(syncDecorations, 150);
                 }
             });
         }
