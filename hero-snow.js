@@ -5,7 +5,8 @@
     window.plugin_agnative_hero_snow_ready = true;
 
     var STYLE_ID = 'agnative-hero-snow-style';
-    var DECORATED_ATTR = 'data-hero-snow-mounted';
+    var BG_CANVAS_ID = 'agnative-bg-snow-canvas';
+    var DECORATED_ATTR = 'data-hero-festive-mounted';
 
     var COLORS = [
         { core: '#fff2f6', glow: '#ff4d79' }, // ruby / pink-red
@@ -18,15 +19,32 @@
         if (document.getElementById(STYLE_ID)) return;
 
         var css = [
-            '.agnative-hero-snow__canvas {',
-            '  position: absolute;',
+            '.agnative-bg-snow__canvas {',
+            '  position: fixed;',
             '  inset: 0;',
             '  width: 100%;',
             '  height: 100%;',
             '  pointer-events: none;',
-            '  z-index: 3;',
-            '  border-radius: inherit;',
+            '  z-index: 2;',
             '  display: block;',
+            '}',
+            '.agnative-hero-frost {',
+            '  position: absolute;',
+            '  inset: 0;',
+            '  border-radius: inherit;',
+            '  pointer-events: none;',
+            '  z-index: 4;',
+            '  background: linear-gradient(180deg, rgba(220, 242, 255, 0.20) 0%, rgba(190, 228, 255, 0.07) 9%, rgba(190, 228, 255, 0) 24%);',
+            '  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 0 24px rgba(185, 225, 255, 0.14);',
+            '}',
+            '.agnative-hero-frost__svg {',
+            '  position: absolute;',
+            '  top: 0;',
+            '  left: 0;',
+            '  width: 100%;',
+            '  height: 72px;',
+            '  display: block;',
+            '  pointer-events: none;',
             '}',
             '.agnative-hero-garland {',
             '  position: absolute;',
@@ -35,7 +53,7 @@
             '  right: 0;',
             '  height: 56px;',
             '  pointer-events: none;',
-            '  z-index: 4;',
+            '  z-index: 5;',
             '  overflow: visible;',
             '}',
             '.agnative-hero-garland svg {',
@@ -54,9 +72,9 @@
             '.agnative-hero-garland__bulb--c { animation: agnative-garland-twinkle 4.1s ease-in-out infinite; }',
             '@keyframes agnative-garland-twinkle {',
             '  0%, 100% { opacity: 0.98; transform: scale(1); }',
-            '  50% { opacity: 0.48; transform: scale(0.84); }',
+            '  50% { opacity: 0.46; transform: scale(0.84); }',
             '}',
-            '.agnative-hero.agnative-hero--hidden .agnative-hero-snow__canvas,',
+            '.agnative-hero.agnative-hero--hidden .agnative-hero-frost,',
             '.agnative-hero.agnative-hero--hidden .agnative-hero-garland {',
             '  opacity: 0;',
             '  transition: opacity .3s ease;',
@@ -94,7 +112,6 @@
             ctx.beginPath();
             ctx.moveTo(0, 0);
             ctx.lineTo(0, -r);
-            // Side branches
             ctx.moveTo(0, -r * 0.48);
             ctx.lineTo(-r * 0.24, -r * 0.68);
             ctx.moveTo(0, -r * 0.48);
@@ -104,6 +121,183 @@
         }
 
         return c;
+    }
+
+    function mountBackgroundSnow() {
+        if (document.getElementById(BG_CANVAS_ID) || !document.body) return;
+
+        var canvas = document.createElement('canvas');
+        canvas.id = BG_CANVAS_ID;
+        canvas.className = 'agnative-bg-snow__canvas';
+        document.body.appendChild(canvas);
+
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        var sprite = createSnowflakeSprite(20);
+        var particles = [];
+        var width = 0;
+        var height = 0;
+        var dpr = 1;
+        var lastTime = 0;
+
+        function resize() {
+            dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            width = window.innerWidth || 1280;
+            height = window.innerHeight || 720;
+            canvas.width = Math.max(1, Math.floor(width * dpr));
+            canvas.height = Math.max(1, Math.floor(height * dpr));
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function createParticle(randomY) {
+            var isFlake = Math.random() < 0.28;
+            var size = isFlake ? (10 + Math.random() * 11) : (1.3 + Math.random() * 2.5);
+            return {
+                x: Math.random() * (width || 1280),
+                y: randomY ? Math.random() * (height || 720) : -24,
+                isFlake: isFlake,
+                size: size,
+                vy: (isFlake ? 24 : 18) + Math.random() * 30,
+                vx: (Math.random() - 0.5) * 12,
+                driftAmp: 8 + Math.random() * 16,
+                driftFreq: 0.5 + Math.random() * 1.0,
+                phase: Math.random() * Math.PI * 2,
+                rot: Math.random() * Math.PI * 2,
+                rotSpeed: (Math.random() - 0.5) * 0.8,
+                alpha: isFlake ? (0.35 + Math.random() * 0.48) : (0.3 + Math.random() * 0.58)
+            };
+        }
+
+        resize();
+        var targetCount = Math.max(55, Math.min(110, Math.round((width * height) / 14000)));
+        for (var i = 0; i < targetCount; i++) {
+            particles.push(createParticle(true));
+        }
+
+        var resizeTimer = null;
+        window.addEventListener('resize', function () {
+            if (resizeTimer) clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(resize, 150);
+        });
+
+        function tick(now) {
+            window.requestAnimationFrame(tick);
+
+            if (document.hidden || document.querySelector('.player')) {
+                lastTime = now;
+                return;
+            }
+
+            if (!lastTime) lastTime = now;
+            var dt = Math.min((now - lastTime) / 1000, 0.05);
+            lastTime = now;
+
+            ctx.clearRect(0, 0, width, height);
+            var t = now / 1000;
+
+            for (var i = 0; i < particles.length; i++) {
+                var p = particles[i];
+                p.y += p.vy * dt;
+                p.x += (p.vx + Math.sin(t * p.driftFreq + p.phase) * p.driftAmp) * dt;
+                p.rot += p.rotSpeed * dt;
+
+                if (p.y > height + 24) {
+                    particles[i] = createParticle(false);
+                    continue;
+                }
+                if (p.x < -24) p.x = width + 20;
+                if (p.x > width + 24) p.x = -20;
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+
+                if (p.isFlake) {
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.drawImage(sprite, -p.size / 2, -p.size / 2, p.size, p.size);
+                } else {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.shadowColor = 'rgba(215, 240, 255, 0.85)';
+                    ctx.shadowBlur = p.size * 2.4;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
+        }
+
+        window.requestAnimationFrame(tick);
+    }
+
+    function buildFrostSVG(frostEl, hero) {
+        var width = hero.clientWidth || 960;
+        var height = 72;
+        var svgNS = 'http://www.w3.org/2000/svg';
+
+        var svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('class', 'agnative-hero-frost__svg');
+        svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+        svg.setAttribute('preserveAspectRatio', 'none');
+
+        var defs = document.createElementNS(svgNS, 'defs');
+
+        var leftCorner = document.createElementNS(svgNS, 'radialGradient');
+        leftCorner.setAttribute('id', 'agnative-frost-corner-l');
+        leftCorner.setAttribute('cx', '0%');
+        leftCorner.setAttribute('cy', '0%');
+        leftCorner.setAttribute('r', '100%');
+        leftCorner.innerHTML = '<stop offset="0%" stop-color="#e4f4ff" stop-opacity="0.30"/><stop offset="45%" stop-color="#cbe8ff" stop-opacity="0.10"/><stop offset="100%" stop-color="#cbe8ff" stop-opacity="0"/>';
+
+        var rightCorner = document.createElementNS(svgNS, 'radialGradient');
+        rightCorner.setAttribute('id', 'agnative-frost-corner-r');
+        rightCorner.setAttribute('cx', '100%');
+        rightCorner.setAttribute('cy', '0%');
+        rightCorner.setAttribute('r', '100%');
+        rightCorner.innerHTML = '<stop offset="0%" stop-color="#e4f4ff" stop-opacity="0.30"/><stop offset="45%" stop-color="#cbe8ff" stop-opacity="0.10"/><stop offset="100%" stop-color="#cbe8ff" stop-opacity="0"/>';
+
+        defs.appendChild(leftCorner);
+        defs.appendChild(rightCorner);
+        svg.appendChild(defs);
+
+        // Soft icy frost glow in top-left and top-right corners
+        var rectL = document.createElementNS(svgNS, 'rect');
+        rectL.setAttribute('x', '0');
+        rectL.setAttribute('y', '0');
+        rectL.setAttribute('width', String(Math.min(180, width * 0.25)));
+        rectL.setAttribute('height', String(height));
+        rectL.setAttribute('fill', 'url(#agnative-frost-corner-l)');
+        svg.appendChild(rectL);
+
+        var rectR = document.createElementNS(svgNS, 'rect');
+        var rw = Math.min(180, width * 0.25);
+        rectR.setAttribute('x', String(width - rw));
+        rectR.setAttribute('y', '0');
+        rectR.setAttribute('width', String(rw));
+        rectR.setAttribute('height', String(height));
+        rectR.setAttribute('fill', 'url(#agnative-frost-corner-r)');
+        svg.appendChild(rectR);
+
+        // Delicate frost crystal sparkles near the top rim
+        var sparkleCount = Math.max(14, Math.round(width / 60));
+        for (var i = 0; i < sparkleCount; i++) {
+            var sx = (width * (i + 0.5)) / sparkleCount + (Math.sin(i * 4.3) * 14);
+            var sy = 4 + ((i * 7) % 16);
+            var sr = (i % 3 === 0) ? 1.5 : 1.0;
+
+            var dot = document.createElementNS(svgNS, 'circle');
+            dot.setAttribute('cx', sx.toFixed(1));
+            dot.setAttribute('cy', sy.toFixed(1));
+            dot.setAttribute('r', String(sr));
+            dot.setAttribute('fill', '#eef8ff');
+            dot.setAttribute('opacity', (0.25 + (i % 4) * 0.12).toFixed(2));
+            svg.appendChild(dot);
+        }
+
+        frostEl.innerHTML = '';
+        frostEl.appendChild(svg);
     }
 
     function buildGarlandSVG(container, hero) {
@@ -157,7 +351,6 @@
         });
         svg.appendChild(defs);
 
-        // Delicate wire hugging the rounded top border
         var wireD = [
             'M', leftX, arcBottomY + 4,
             'L', leftX, arcBottomY,
@@ -170,16 +363,14 @@
         var wire = document.createElementNS(svgNS, 'path');
         wire.setAttribute('d', wireD);
         wire.setAttribute('fill', 'none');
-        wire.setAttribute('stroke', 'rgba(255, 255, 255, 0.22)');
+        wire.setAttribute('stroke', 'rgba(255, 255, 255, 0.24)');
         wire.setAttribute('stroke-width', '1.1');
         svg.appendChild(wire);
 
-        // Compute bulb coordinates along the corner arcs and top edge
         var points = [];
         var arcSteps = 2;
         var i, t, angle;
 
-        // Left rounded corner
         for (i = 0; i < arcSteps; i++) {
             t = i / arcSteps;
             angle = Math.PI + t * (Math.PI / 2);
@@ -189,20 +380,18 @@
             });
         }
 
-        // Top straight edge
         var span = (rightX - r) - (leftX + r);
         var spacing = 34;
         var count = Math.max(8, Math.round(span / spacing));
         for (i = 0; i <= count; i++) {
             var frac = i / count;
-            var sag = Math.sin(frac * Math.PI) * 1.5; // subtle natural drape
+            var sag = Math.sin(frac * Math.PI) * 1.5;
             points.push({
                 x: (leftX + r) + span * frac,
                 y: topY + sag
             });
         }
 
-        // Right rounded corner
         for (i = 1; i <= arcSteps; i++) {
             t = i / arcSteps;
             angle = -Math.PI / 2 + t * (Math.PI / 2);
@@ -244,126 +433,20 @@
         container.appendChild(svg);
     }
 
-    function mountSnowCanvas(canvas, hero) {
-        var ctx = canvas.getContext('2d');
-        if (!ctx) return function () {};
-
-        var sprite = createSnowflakeSprite(20);
-        var particles = [];
-        var width = 0;
-        var height = 0;
-        var dpr = 1;
-        var rafId = null;
-        var lastTime = 0;
-
-        function resize() {
-            dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-            width = hero.clientWidth || 960;
-            height = hero.clientHeight || 420;
-            canvas.width = Math.max(1, Math.floor(width * dpr));
-            canvas.height = Math.max(1, Math.floor(height * dpr));
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-
-        function createParticle(randomY) {
-            var isFlake = Math.random() < 0.28;
-            var size = isFlake ? (9 + Math.random() * 10) : (1.3 + Math.random() * 2.4);
-            return {
-                x: Math.random() * (width || 960),
-                y: randomY ? Math.random() * (height || 420) : -20,
-                isFlake: isFlake,
-                size: size,
-                vy: (isFlake ? 22 : 16) + Math.random() * 26,
-                vx: (Math.random() - 0.5) * 10,
-                driftAmp: 6 + Math.random() * 14,
-                driftFreq: 0.6 + Math.random() * 1.1,
-                phase: Math.random() * Math.PI * 2,
-                rot: Math.random() * Math.PI * 2,
-                rotSpeed: (Math.random() - 0.5) * 0.8,
-                alpha: isFlake ? (0.35 + Math.random() * 0.45) : (0.3 + Math.random() * 0.55)
-            };
-        }
-
-        resize();
-        var targetCount = Math.max(36, Math.min(64, Math.round((width * height) / 11000)));
-        for (var i = 0; i < targetCount; i++) {
-            particles.push(createParticle(true));
-        }
-
-        function tick(now) {
-            if (!document.body.contains(hero)) {
-                rafId = null;
-                return;
-            }
-
-            rafId = window.requestAnimationFrame(tick);
-
-            if (document.hidden || hero.classList.contains('agnative-hero--hidden')) {
-                lastTime = now;
-                return;
-            }
-
-            if (!lastTime) lastTime = now;
-            var dt = Math.min((now - lastTime) / 1000, 0.05);
-            lastTime = now;
-
-            ctx.clearRect(0, 0, width, height);
-            var t = now / 1000;
-
-            for (var i = 0; i < particles.length; i++) {
-                var p = particles[i];
-                p.y += p.vy * dt;
-                p.x += (p.vx + Math.sin(t * p.driftFreq + p.phase) * p.driftAmp) * dt;
-                p.rot += p.rotSpeed * dt;
-
-                if (p.y > height + 20) {
-                    particles[i] = createParticle(false);
-                    continue;
-                }
-                if (p.x < -20) p.x = width + 18;
-                if (p.x > width + 20) p.x = -18;
-
-                ctx.save();
-                ctx.globalAlpha = p.alpha;
-
-                if (p.isFlake) {
-                    ctx.translate(p.x, p.y);
-                    ctx.rotate(p.rot);
-                    ctx.drawImage(sprite, -p.size / 2, -p.size / 2, p.size, p.size);
-                } else {
-                    ctx.fillStyle = '#ffffff';
-                    ctx.shadowColor = 'rgba(215, 240, 255, 0.85)';
-                    ctx.shadowBlur = p.size * 2.2;
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
-                ctx.restore();
-            }
-        }
-
-        rafId = window.requestAnimationFrame(tick);
-
-        return function onResize() {
-            resize();
-        };
-    }
-
     function decorateHero(hero) {
         if (!hero || hero.getAttribute(DECORATED_ATTR) === '1') return;
         hero.setAttribute(DECORATED_ATTR, '1');
 
-        var canvas = document.createElement('canvas');
-        canvas.className = 'agnative-hero-snow__canvas';
+        var frost = document.createElement('div');
+        frost.className = 'agnative-hero-frost';
 
         var garland = document.createElement('div');
         garland.className = 'agnative-hero-garland';
 
-        hero.appendChild(canvas);
+        hero.appendChild(frost);
         hero.appendChild(garland);
 
-        var onCanvasResize = mountSnowCanvas(canvas, hero);
+        buildFrostSVG(frost, hero);
         buildGarlandSVG(garland, hero);
 
         var resizeTimer = null;
@@ -371,7 +454,7 @@
             if (!document.body.contains(hero)) return;
             if (resizeTimer) clearTimeout(resizeTimer);
             resizeTimer = setTimeout(function () {
-                onCanvasResize();
+                buildFrostSVG(frost, hero);
                 buildGarlandSVG(garland, hero);
             }, 120);
         }
@@ -393,6 +476,7 @@
 
     function init() {
         injectStyles();
+        mountBackgroundSnow();
         scanForHero();
 
         if (window.MutationObserver && document.body) {
