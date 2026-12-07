@@ -12,6 +12,7 @@
     var KEY_MODE = 'agnative_winter_mode';
     var KEY_DENSITY = 'agnative_winter_snow_density';
     var KEY_HERO_GARLAND = 'agnative_winter_hero_garland';
+    var KEY_HERO_FROST = 'agnative_winter_hero_frost';
     var KEY_TOPNAV_GARLAND = 'agnative_winter_topnav_garland';
 
     var COLORS = [
@@ -55,6 +56,10 @@
         return !!getField(KEY_HERO_GARLAND, true);
     }
 
+    function isHeroFrostEnabled() {
+        return !!getField(KEY_HERO_FROST, true);
+    }
+
     function isTopnavGarlandEnabled() {
         return !!getField(KEY_TOPNAV_GARLAND, false);
     }
@@ -72,22 +77,37 @@
             '  z-index: 2;',
             '  display: block;',
             '}',
-            '.agnative-hero-frost {',
-            '  position: absolute;',
-            '  inset: 0;',
-            '  border-radius: inherit;',
-            '  pointer-events: none;',
-            '  z-index: 4;',
-            '  background: linear-gradient(180deg, rgba(220, 242, 255, 0.20) 0%, rgba(190, 228, 255, 0.07) 9%, rgba(190, 228, 255, 0) 24%);',
-            '  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 0 24px rgba(185, 225, 255, 0.14);',
-            '}',
-            '.agnative-hero-frost__svg {',
+            '.agnative-hero-snowcap {',
             '  position: absolute;',
             '  top: 0;',
             '  left: 0;',
-            '  width: 100%;',
-            '  height: 72px;',
+            '  right: 0;',
+            '  height: 28px;',
+            '  pointer-events: none;',
+            '  z-index: 4;',
+            '  overflow: visible;',
+            '}',
+            '.agnative-hero-snowcap svg,',
+            '.agnative-hero-icicles svg {',
             '  display: block;',
+            '  width: 100%;',
+            '  height: 100%;',
+            '  overflow: visible;',
+            '}',
+            '.agnative-hero-icicles {',
+            '  position: relative;',
+            '  width: auto;',
+            '  height: 0;',
+            '  overflow: visible;',
+            '  pointer-events: none;',
+            '  z-index: 8;',
+            '}',
+            '.agnative-hero-icicles__inner {',
+            '  position: absolute;',
+            '  top: 0;',
+            '  left: 0;',
+            '  right: 0;',
+            '  height: 16px;',
             '  pointer-events: none;',
             '}',
             '.agnative-hero-garland {',
@@ -118,8 +138,9 @@
             '  0%, 100% { opacity: 0.98; transform: scale(1); }',
             '  50% { opacity: 0.46; transform: scale(0.84); }',
             '}',
-            '.agnative-hero.agnative-hero--hidden .agnative-hero-frost,',
-            '.agnative-hero.agnative-hero--hidden .agnative-hero-garland {',
+            '.agnative-hero.agnative-hero--hidden .agnative-hero-snowcap,',
+            '.agnative-hero.agnative-hero--hidden .agnative-hero-garland,',
+            '.agnative-hero.agnative-hero--hidden + .agnative-hero-icicles {',
             '  opacity: 0;',
             '  transition: opacity .3s ease;',
             '}'
@@ -184,7 +205,6 @@
         var height = 0;
         var dpr = 1;
         var lastTime = 0;
-        var rafId = null;
 
         function resize() {
             dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -244,7 +264,7 @@
         });
 
         function tick(now) {
-            rafId = window.requestAnimationFrame(tick);
+            window.requestAnimationFrame(tick);
 
             if (!particles.length || document.hidden || document.querySelector('.player')) {
                 lastTime = now;
@@ -291,90 +311,134 @@
             }
         }
 
-        rafId = window.requestAnimationFrame(tick);
+        window.requestAnimationFrame(tick);
 
         snowController = {
             refresh: rebuildParticles
         };
     }
 
-    function buildFrostSVG(frostEl, target) {
+    // Soft snow-drift cap sitting along the top edge & corners (like Telegram winter theme)
+    function buildSnowCapSVG(capEl, target) {
         var width = target.clientWidth || 960;
-        var height = 72;
+        var height = 28;
         var svgNS = 'http://www.w3.org/2000/svg';
 
         var svg = document.createElementNS(svgNS, 'svg');
-        svg.setAttribute('class', 'agnative-hero-frost__svg');
         svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
         svg.setAttribute('preserveAspectRatio', 'none');
 
         var defs = document.createElementNS(svgNS, 'defs');
-
-        var leftCorner = document.createElementNS(svgNS, 'radialGradient');
-        leftCorner.setAttribute('id', 'agnative-frost-corner-l');
-        leftCorner.setAttribute('cx', '0%');
-        leftCorner.setAttribute('cy', '0%');
-        leftCorner.setAttribute('r', '100%');
-        leftCorner.innerHTML = '<stop offset="0%" stop-color="#e4f4ff" stop-opacity="0.30"/><stop offset="45%" stop-color="#cbe8ff" stop-opacity="0.10"/><stop offset="100%" stop-color="#cbe8ff" stop-opacity="0"/>';
-
-        var rightCorner = document.createElementNS(svgNS, 'radialGradient');
-        rightCorner.setAttribute('id', 'agnative-frost-corner-r');
-        rightCorner.setAttribute('cx', '100%');
-        rightCorner.setAttribute('cy', '0%');
-        rightCorner.setAttribute('r', '100%');
-        rightCorner.innerHTML = '<stop offset="0%" stop-color="#e4f4ff" stop-opacity="0.30"/><stop offset="45%" stop-color="#cbe8ff" stop-opacity="0.10"/><stop offset="100%" stop-color="#cbe8ff" stop-opacity="0"/>';
-
-        defs.appendChild(leftCorner);
-        defs.appendChild(rightCorner);
+        var grad = document.createElementNS(svgNS, 'linearGradient');
+        grad.setAttribute('id', 'agnative-snowcap-grad');
+        grad.setAttribute('x1', '0%');
+        grad.setAttribute('y1', '0%');
+        grad.setAttribute('x2', '0%');
+        grad.setAttribute('y2', '100%');
+        grad.innerHTML =
+            '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>' +
+            '<stop offset="55%" stop-color="#e5f2ff" stop-opacity="0.88"/>' +
+            '<stop offset="100%" stop-color="#c8e3ff" stop-opacity="0.25"/>';
+        defs.appendChild(grad);
         svg.appendChild(defs);
 
-        var rectL = document.createElementNS(svgNS, 'rect');
-        rectL.setAttribute('x', '0');
-        rectL.setAttribute('y', '0');
-        rectL.setAttribute('width', String(Math.min(180, width * 0.25)));
-        rectL.setAttribute('height', String(height));
-        rectL.setAttribute('fill', 'url(#agnative-frost-corner-l)');
-        svg.appendChild(rectL);
+        // Build organic snow-drift mounds along the top edge
+        var cs = window.getComputedStyle(target);
+        var r = Math.min(parseFloat(cs.borderTopLeftRadius) || 24, 36);
+        var startX = Math.max(10, r * 0.45);
+        var endX = width - startX;
+        var span = endX - startX;
+        var steps = Math.max(10, Math.round(span / 75));
+        var dx = span / steps;
 
-        var rectR = document.createElementNS(svgNS, 'rect');
-        var rw = Math.min(180, width * 0.25);
-        rectR.setAttribute('x', String(width - rw));
-        rectR.setAttribute('y', '0');
-        rectR.setAttribute('width', String(rw));
-        rectR.setAttribute('height', String(height));
-        rectR.setAttribute('fill', 'url(#agnative-frost-corner-r)');
-        svg.appendChild(rectR);
+        var d = 'M ' + startX.toFixed(1) + ' 0 L ' + endX.toFixed(1) + ' 0 ';
+        // Right taper
+        d += 'Q ' + (endX - 4).toFixed(1) + ' 4, ' + (endX - 12).toFixed(1) + ' 4.5 ';
 
-        var sparkleCount = Math.max(14, Math.round(width / 60));
-        for (var i = 0; i < sparkleCount; i++) {
-            var sx = (width * (i + 0.5)) / sparkleCount + (Math.sin(i * 4.3) * 14);
-            var sy = 4 + ((i * 7) % 16);
-            var sr = (i % 3 === 0) ? 1.5 : 1.0;
+        for (var i = steps - 1; i >= 0; i--) {
+            var x1 = startX + (i + 1) * dx;
+            var x0 = startX + i * dx;
+            var xm = (x0 + x1) / 2;
+            var wave = 5.5 + Math.abs(Math.sin(i * 1.9 + 0.7)) * 7.5;
+            var dip = 3.2 + Math.abs(Math.cos(i * 1.4)) * 2.5;
+            d += 'Q ' + xm.toFixed(1) + ' ' + wave.toFixed(1) + ', ' + x0.toFixed(1) + ' ' + (i === 0 ? 3.5 : dip).toFixed(1) + ' ';
+        }
+        d += 'Z';
 
-            var dot = document.createElementNS(svgNS, 'circle');
-            dot.setAttribute('cx', sx.toFixed(1));
-            dot.setAttribute('cy', sy.toFixed(1));
-            dot.setAttribute('r', String(sr));
-            dot.setAttribute('fill', '#eef8ff');
-            dot.setAttribute('opacity', (0.25 + (i % 4) * 0.12).toFixed(2));
-            svg.appendChild(dot);
+        var path = document.createElementNS(svgNS, 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'url(#agnative-snowcap-grad)');
+        svg.appendChild(path);
+
+        capEl.innerHTML = '';
+        capEl.appendChild(svg);
+    }
+
+    // Translucent icicles hanging from the bottom edge of the hero banner
+    function buildIciclesSVG(iciclesInner, target) {
+        var width = target.clientWidth || 960;
+        var height = 16;
+        var svgNS = 'http://www.w3.org/2000/svg';
+
+        var svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+        svg.setAttribute('preserveAspectRatio', 'none');
+
+        var defs = document.createElementNS(svgNS, 'defs');
+        var grad = document.createElementNS(svgNS, 'linearGradient');
+        grad.setAttribute('id', 'agnative-icicle-grad');
+        grad.setAttribute('x1', '0%');
+        grad.setAttribute('y1', '0%');
+        grad.setAttribute('x2', '0%');
+        grad.setAttribute('y2', '100%');
+        grad.innerHTML =
+            '<stop offset="0%" stop-color="#f2f8ff" stop-opacity="0.88"/>' +
+            '<stop offset="65%" stop-color="#cbe6ff" stop-opacity="0.58"/>' +
+            '<stop offset="100%" stop-color="#b4dcff" stop-opacity="0.18"/>';
+        defs.appendChild(grad);
+        svg.appendChild(defs);
+
+        var cs = window.getComputedStyle(target);
+        var r = Math.min(parseFloat(cs.borderBottomLeftRadius) || 24, 36);
+        var startX = r + 14;
+        var endX = width - r - 14;
+        var span = Math.max(100, endX - startX);
+        var spacing = 36;
+        var count = Math.max(8, Math.floor(span / spacing));
+
+        for (var i = 0; i <= count; i++) {
+            var cx = startX + (span * i) / count + Math.sin(i * 3.1) * 8;
+            var halfW = 2.2 + (i % 3) * 0.9;
+            var len = 5.5 + ((i * 7) % 9); // 5.5px .. 13.5px
+
+            var poly = document.createElementNS(svgNS, 'polygon');
+            poly.setAttribute(
+                'points',
+                (cx - halfW).toFixed(1) + ',0 ' +
+                (cx + halfW).toFixed(1) + ',0 ' +
+                cx.toFixed(1) + ',' + len.toFixed(1)
+            );
+            poly.setAttribute('fill', 'url(#agnative-icicle-grad)');
+            svg.appendChild(poly);
         }
 
-        frostEl.innerHTML = '';
-        frostEl.appendChild(svg);
+        iciclesInner.innerHTML = '';
+        iciclesInner.appendChild(svg);
     }
 
     function buildGarlandSVG(container, target, compact) {
         var width = target.clientWidth || 960;
+        var heightTarget = target.clientHeight || (compact ? 44 : 400);
         var cs = window.getComputedStyle(target);
-        var radius = parseFloat(cs.borderTopLeftRadius) || (compact ? 18 : 24);
-        radius = Math.max(10, Math.min(radius, 48));
-
-        var height = Math.max(38, Math.ceil(radius + 16));
-        container.style.height = height + 'px';
+        var rawRadius = parseFloat(cs.borderTopLeftRadius) || (compact ? 22 : 24);
 
         var inset = 2.5;
-        var r = Math.max(8, radius - inset);
+        var maxR = Math.max(8, (heightTarget - inset * 2) / 2);
+        var r = Math.max(8, Math.min(rawRadius - inset, maxR, 48));
+
+        var height = Math.max(38, Math.ceil(r * 2 + inset * 2));
+        container.style.height = height + 'px';
+
         var leftX = inset;
         var rightX = width - inset;
         var topY = inset;
@@ -416,12 +480,10 @@
         svg.appendChild(defs);
 
         var wireD = [
-            'M', leftX, arcBottomY + 4,
-            'L', leftX, arcBottomY,
+            'M', leftX, arcBottomY,
             'A', r, r, 0, 0, 1, leftX + r, topY,
             'L', rightX - r, topY,
-            'A', r, r, 0, 0, 1, rightX, arcBottomY,
-            'L', rightX, arcBottomY + 4
+            'A', r, r, 0, 0, 1, rightX, arcBottomY
         ].join(' ');
 
         var wire = document.createElementNS(svgNS, 'path');
@@ -449,7 +511,7 @@
         var count = Math.max(6, Math.round(span / spacing));
         for (i = 0; i <= count; i++) {
             var frac = i / count;
-            var sag = Math.sin(frac * Math.PI) * (compact ? 1.0 : 1.5);
+            var sag = Math.sin(frac * Math.PI) * (compact ? 0.8 : 1.5);
             points.push({
                 x: (leftX + r) + span * frac,
                 y: topY + sag
@@ -500,36 +562,69 @@
     function undecorateTarget(target) {
         if (!target) return;
         target.removeAttribute(DECORATED_ATTR);
-        var oldFrost = target.querySelectorAll('.agnative-hero-frost');
+        var oldCap = target.querySelectorAll('.agnative-hero-snowcap');
         var oldGarland = target.querySelectorAll('.agnative-hero-garland');
-        for (var i = 0; i < oldFrost.length; i++) oldFrost[i].remove();
+        for (var i = 0; i < oldCap.length; i++) oldCap[i].remove();
         for (var j = 0; j < oldGarland.length; j++) oldGarland[j].remove();
+
+        var next = target.nextElementSibling;
+        if (next && next.classList && next.classList.contains('agnative-hero-icicles')) {
+            next.remove();
+        }
     }
 
-    function decorateTarget(target, withFrost, compact) {
-        if (!target || target.getAttribute(DECORATED_ATTR) === '1') return;
-        target.setAttribute(DECORATED_ATTR, '1');
+    function decorateTarget(target, options) {
+        if (!target) return;
+        var stateKey = (options.garland ? '1' : '0') + ':' + (options.frost ? '1' : '0');
+        if (target.getAttribute(DECORATED_ATTR) === stateKey) return;
 
-        var frost = null;
-        if (withFrost) {
-            frost = document.createElement('div');
-            frost.className = 'agnative-hero-frost';
-            target.appendChild(frost);
-            buildFrostSVG(frost, target);
+        undecorateTarget(target);
+        if (!options.garland && !options.frost) return;
+
+        target.setAttribute(DECORATED_ATTR, stateKey);
+
+        var snowcap = null;
+        var iciclesInner = null;
+        var garland = null;
+
+        if (options.frost) {
+            snowcap = document.createElement('div');
+            snowcap.className = 'agnative-hero-snowcap';
+            target.appendChild(snowcap);
+            buildSnowCapSVG(snowcap, target);
+
+            if (target.parentNode) {
+                var cs = window.getComputedStyle(target);
+                var iciclesWrap = document.createElement('div');
+                iciclesWrap.className = 'agnative-hero-icicles';
+                iciclesWrap.style.marginLeft = cs.marginLeft;
+                iciclesWrap.style.marginRight = cs.marginRight;
+                iciclesWrap.style.marginTop = '-' + (cs.marginBottom || '0px');
+                iciclesWrap.style.marginBottom = cs.marginBottom || '0px';
+
+                iciclesInner = document.createElement('div');
+                iciclesInner.className = 'agnative-hero-icicles__inner';
+                iciclesWrap.appendChild(iciclesInner);
+                target.parentNode.insertBefore(iciclesWrap, target.nextSibling);
+                buildIciclesSVG(iciclesInner, target);
+            }
         }
 
-        var garland = document.createElement('div');
-        garland.className = 'agnative-hero-garland';
-        target.appendChild(garland);
-        buildGarlandSVG(garland, target, compact);
+        if (options.garland) {
+            garland = document.createElement('div');
+            garland.className = 'agnative-hero-garland';
+            target.appendChild(garland);
+            buildGarlandSVG(garland, target, !!options.compact);
+        }
 
         var resizeTimer = null;
         function handleResize() {
-            if (!document.body.contains(target) || target.getAttribute(DECORATED_ATTR) !== '1') return;
+            if (!document.body.contains(target) || target.getAttribute(DECORATED_ATTR) !== stateKey) return;
             if (resizeTimer) clearTimeout(resizeTimer);
             resizeTimer = setTimeout(function () {
-                if (frost) buildFrostSVG(frost, target);
-                buildGarlandSVG(garland, target, compact);
+                if (snowcap) buildSnowCapSVG(snowcap, target);
+                if (iciclesInner) buildIciclesSVG(iciclesInner, target);
+                if (garland) buildGarlandSVG(garland, target, !!options.compact);
             }, 120);
         }
 
@@ -543,19 +638,26 @@
 
     function syncDecorations() {
         var active = isWinterActive();
-        var heroOn = active && isHeroGarlandEnabled();
-        var topnavOn = active && isTopnavGarlandEnabled();
+        var heroGarland = active && isHeroGarlandEnabled();
+        var heroFrost = active && isHeroFrostEnabled();
+        var topnavGarland = active && isTopnavGarlandEnabled();
 
         var heroes = document.querySelectorAll('.agnative-hero');
         for (var i = 0; i < heroes.length; i++) {
-            if (heroOn) decorateTarget(heroes[i], true, false);
-            else undecorateTarget(heroes[i]);
+            decorateTarget(heroes[i], {
+                garland: heroGarland,
+                frost: heroFrost,
+                compact: false
+            });
         }
 
         var topnavs = document.querySelectorAll('.agnative-topnav-shell__inner');
         for (var j = 0; j < topnavs.length; j++) {
-            if (topnavOn) decorateTarget(topnavs[j], false, true);
-            else undecorateTarget(topnavs[j]);
+            decorateTarget(topnavs[j], {
+                garland: topnavGarland,
+                frost: false,
+                compact: true
+            });
         }
 
         if (snowController) snowController.refresh();
@@ -617,8 +719,22 @@
                 default: true
             },
             field: {
-                name: 'Гирлянда и иней на Hero-баннере',
-                description: 'Светящиеся огоньки и морозная кайма на главном баннере'
+                name: 'Гирлянда на Hero-баннере',
+                description: 'Светящиеся огоньки по верхнему контуру баннера'
+            },
+            onChange: syncDecorations
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: SETTINGS_COMPONENT,
+            param: {
+                name: KEY_HERO_FROST,
+                type: 'trigger',
+                default: true
+            },
+            field: {
+                name: 'Снежная шапочка и сосульки',
+                description: 'Сугробики сверху и сосульки снизу Hero-баннера'
             },
             onChange: syncDecorations
         });
