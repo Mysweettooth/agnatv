@@ -6,7 +6,7 @@
 
     // Замени на raw-ссылку твоего репозитория на GitHub:
     // Например: https://raw.githubusercontent.com/<user>/<repo>/main/data/catalog.json
-    var CATALOG_URL = 'https://raw.githubusercontent.com/Mysweettooth/agnatv/refs/heads/main/catalog_newyear.json';
+    var CATALOG_URL = 'https://raw.githubusercontent.com/Mysweettooth/askytv/refs/heads/main/catalog_newyear.json';
     var CACHE_KEY = 'newyear_catalog_cache_v1';
 
     var FALLBACK_CATALOG = {
