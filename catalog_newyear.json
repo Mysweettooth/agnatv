@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 7,
   "updated": "2026-12-08",
   "episodes": [
     {
@@ -1085,6 +1085,349 @@
       "title": "Подарок на Рождество",
       "year": 1996,
       "vibe": "company",
+      "kind": "Фильм"
+    }
+  ],
+  "live_episodes": [
+    {
+      "tmdb_id": 1668,
+      "series": "Друзья",
+      "season": 5,
+      "episode": 10,
+      "title": "Эпизод с непристойной сестрой",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 1668,
+      "series": "Друзья",
+      "season": 6,
+      "episode": 10,
+      "title": "Эпизод с рутиной",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 1668,
+      "series": "Друзья",
+      "season": 7,
+      "episode": 10,
+      "title": "Эпизод с Рождественским Броненосцем",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 1668,
+      "series": "Друзья",
+      "season": 9,
+      "episode": 10,
+      "title": "Эпизод о Рождестве в Талсе",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 2316,
+      "series": "Офис",
+      "season": 2,
+      "episode": 10,
+      "title": "Рождественская вечеринка",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 2316,
+      "series": "Офис",
+      "season": 3,
+      "episode": 10,
+      "title": "Рождество в Бенихане",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 2316,
+      "series": "Офис",
+      "season": 5,
+      "episode": 11,
+      "title": "Марокканское Рождество",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 2316,
+      "series": "Офис",
+      "season": 6,
+      "episode": 13,
+      "title": "Тайный Санта",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 2316,
+      "series": "Офис",
+      "season": 7,
+      "episode": 11,
+      "title": "Классное Рождество",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 1100,
+      "series": "Как я встретил вашу маму",
+      "season": 2,
+      "episode": 11,
+      "title": "Как Лили украла Рождество",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 1100,
+      "series": "Как я встретил вашу маму",
+      "season": 6,
+      "episode": 12,
+      "title": "Ложная тревога",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 1100,
+      "series": "Как я встретил вашу маму",
+      "season": 7,
+      "episode": 12,
+      "title": "Симфония иллюминации",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 1418,
+      "series": "Теория большого взрыва",
+      "season": 2,
+      "episode": 11,
+      "title": "Гипотеза подарка для ванны",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 1418,
+      "series": "Теория большого взрыва",
+      "season": 6,
+      "episode": 11,
+      "title": "Симуляция Санты",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 1418,
+      "series": "Теория большого взрыва",
+      "season": 8,
+      "episode": 11,
+      "title": "Проникновение в чистую комнату",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 48891,
+      "series": "Бруклин 9-9",
+      "season": 1,
+      "episode": 11,
+      "title": "Рождество",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 48891,
+      "series": "Бруклин 9-9",
+      "season": 2,
+      "episode": 10,
+      "title": "Понтиакский бандит возвращается",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 48891,
+      "series": "Бруклин 9-9",
+      "season": 3,
+      "episode": 10,
+      "title": "Йиппи-каяк",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 48891,
+      "series": "Бруклин 9-9",
+      "season": 4,
+      "episode": 10,
+      "title": "Капитан Латвия",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 4556,
+      "series": "Клиника",
+      "season": 1,
+      "episode": 11,
+      "title": "Мой собственный Иисус",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 18347,
+      "series": "Сообщество",
+      "season": 1,
+      "episode": 12,
+      "title": "Сравнительное религиоведение",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 18347,
+      "series": "Сообщество",
+      "season": 2,
+      "episode": 11,
+      "title": "Неконтролируемое Рождество Эбеда",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 18347,
+      "series": "Сообщество",
+      "season": 3,
+      "episode": 10,
+      "title": "Региональная праздничная музыка",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 97546,
+      "series": "Тед Лассо",
+      "season": 2,
+      "episode": 4,
+      "title": "Гимн колокольчиков (Carol of the Bells)",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 8592,
+      "series": "Парки и зоны отдыха",
+      "season": 2,
+      "episode": 12,
+      "title": "Рождественский скандал",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 8592,
+      "series": "Парки и зоны отдыха",
+      "season": 4,
+      "episode": 10,
+      "title": "Гражданка Ноуп",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 4327,
+      "series": "Мистер Бин",
+      "season": 1,
+      "episode": 7,
+      "title": "С Рождеством, мистер Бин!",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 42009,
+      "series": "Черное зеркало",
+      "season": 2,
+      "episode": 4,
+      "title": "Белое Рождество (White Christmas)",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 1622,
+      "series": "Сверхъестественное",
+      "season": 3,
+      "episode": 8,
+      "title": "Очень сверхъестественное Рождество",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 4087,
+      "series": "Секретные материалы",
+      "season": 6,
+      "episode": 6,
+      "title": "Как призраки похитили Рождество",
+      "vibe": "company"
+    },
+    {
+      "tmdb_id": 66732,
+      "series": "Очень странные дела",
+      "season": 1,
+      "episode": 3,
+      "title": "Глава третья: Холли, Джолли",
+      "vibe": "company"
+    }
+  ],
+  "horror_movies": [
+    {
+      "tmdb_id": 287903,
+      "title": "Крампус",
+      "year": 2015,
+      "vibe": "action",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 899112,
+      "title": "Жестокая Ночь",
+      "year": 2022,
+      "vibe": "action",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 927,
+      "title": "Гремлины",
+      "year": 1984,
+      "vibe": "action",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 1034541,
+      "title": "Ужасающий 3",
+      "year": 2024,
+      "vibe": "action",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 795155,
+      "title": "You Better Watch Out",
+      "year": 2016,
+      "vibe": "action",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 48395,
+      "title": "Санта на продажу",
+      "year": 2010,
+      "vibe": "action",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 461928,
+      "title": "Анна и апокалипсис",
+      "year": 2018,
+      "vibe": "action",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 16938,
+      "title": "Черное Рождество",
+      "year": 1974,
+      "vibe": "action",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 27414,
+      "title": "Тихая ночь, смертельная ночь",
+      "year": 1984,
+      "vibe": "action",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 12591,
+      "title": "Санта-киллер",
+      "year": 2005,
+      "vibe": "action",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 45756,
+      "title": "Кровавый Санта",
+      "year": 2010,
+      "vibe": "action",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 1091,
+      "title": "Нечто",
+      "year": 1982,
+      "vibe": "action",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 694,
+      "title": "Сияние",
+      "year": 1980,
+      "vibe": "action",
       "kind": "Фильм"
     }
   ]
