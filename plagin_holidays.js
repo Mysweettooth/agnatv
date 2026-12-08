@@ -5,7 +5,7 @@
     window.plugin_newyear_ready = true;
 
     // Замени на raw-ссылку твоего репозитория на GitHub:
-    var CATALOG_URL = ''https://raw.githubusercontent.com/Mysweettooth/askytv/refs/heads/main/catalog_newyear.json';
+    var CATALOG_URL = 'https://raw.githubusercontent.com/Mysweettooth/askytv/refs/heads/main/catalog_newyear.json';
     var CACHE_KEY = 'newyear_catalog_cache_v1';
     var TMDB_CACHE_KEY = 'newyear_tmdb_cache_v1';
 
