@@ -5,9 +5,9 @@
     window.plugin_newyear_ready = true;
 
     // Замени на raw-ссылку твоего репозитория на GitHub:
-    // Например: https://raw.githubusercontent.com/<user>/<repo>/main/data/catalog.json
-    var CATALOG_URL = 'https://raw.githubusercontent.com/Mysweettooth/askytv/refs/heads/main/catalog_newyear.json';
+    var CATALOG_URL = ''https://raw.githubusercontent.com/Mysweettooth/askytv/refs/heads/main/catalog_newyear.json';
     var CACHE_KEY = 'newyear_catalog_cache_v1';
+    var TMDB_CACHE_KEY = 'newyear_tmdb_cache_v1';
 
     var FALLBACK_CATALOG = {
         version: 1,
@@ -41,6 +41,22 @@
         { id: 'action', label: 'Неочевидное' }
     ];
 
+    var memTmdbCache = null;
+
+    function getTmdbCache() {
+        if (!memTmdbCache) {
+            var stored = Lampa.Storage.get(TMDB_CACHE_KEY, '{}');
+            memTmdbCache = (stored && typeof stored === 'object') ? stored : {};
+        }
+        return memTmdbCache;
+    }
+
+    function saveTmdbCache(key, data) {
+        var cache = getTmdbCache();
+        cache[key] = data;
+        Lampa.Storage.set(TMDB_CACHE_KEY, cache);
+    }
+
     function pad(n) {
         return n < 10 ? '0' + n : '' + n;
     }
@@ -48,59 +64,47 @@
     function injectStyles() {
         if ($('#newyear-plugin-styles').length) return;
 
+        // Облегчённый морозный стиль без тяжёлых box-shadow/blur/scale для плавной работы на ТВ
         var css = [
             '<style id="newyear-plugin-styles">',
-            '.ny-wrap { padding: 1.5em 2em 4em; }',
-            '.ny-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1em; margin-bottom: 1.4em; padding: 1.2em 1.4em; border-radius: 0.9em; background: rgba(255,255,255,0.04); border: 1px solid rgba(186,230,253,0.18); }',
-            '.ny-head__title { font-size: 1.6em; font-weight: 700; margin-bottom: 0.2em; }',
-            '.ny-head__sub { font-size: 0.95em; opacity: 0.72; }',
+            '.ny-wrap { padding: 1.4em 2em 4em; }',
+            '.ny-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1em; margin-bottom: 1.2em; padding: 1em 1.3em; border-radius: 0.8em; background: rgba(255,255,255,0.04); border: 1px solid rgba(186,230,253,0.18); }',
+            '.ny-head__title { font-size: 1.55em; font-weight: 700; margin-bottom: 0.15em; }',
+            '.ny-head__sub { font-size: 0.92em; opacity: 0.72; }',
             '.ny-actions { display: flex; flex-wrap: wrap; gap: 0.6em; align-items: center; }',
-            '.ny-btn { padding: 0.65em 1.1em; border-radius: 0.6em; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); font-size: 0.95em; cursor: pointer; transition: transform .15s, border-color .15s, background .15s; }',
-            '.ny-btn.focus, .ny-btn:hover { background: rgba(125,211,252,0.22); border-color: rgba(186,230,253,0.85); transform: scale(1.03); }',
-            '.ny-btn--active { background: rgba(56,189,248,0.28); border-color: rgba(186,230,253,0.75); font-weight: 600; }',
-            '.ny-filters { display: flex; flex-wrap: wrap; gap: 0.55em; margin-bottom: 1.6em; }',
-            '.ny-section { margin-bottom: 2em; }',
-            '.ny-section__title { font-size: 1.25em; font-weight: 600; margin-bottom: 0.8em; display: flex; align-items: center; gap: 0.5em; }',
-            '.ny-grid-episodes { display: grid; grid-template-columns: repeat(auto-fill, minmax(17em, 1fr)); gap: 0.9em; }',
-            '.ny-grid-movies { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5em, 1fr)); gap: 1em; }',
-            '.ny-chips { display: flex; flex-wrap: wrap; gap: 0.55em; }',
+            '.ny-btn { padding: 0.6em 1.05em; border-radius: 0.55em; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); font-size: 0.92em; cursor: pointer; }',
+            '.ny-btn.focus, .ny-btn:hover { background: rgba(125,211,252,0.24); border-color: #bae6fd; }',
+            '.ny-btn--active { background: rgba(56,189,248,0.28); border-color: #7dd3fc; font-weight: 600; }',
+            '.ny-filters { display: flex; flex-wrap: wrap; gap: 0.5em; margin-bottom: 1.4em; }',
+            '.ny-section { margin-bottom: 1.8em; }',
+            '.ny-section__title { font-size: 1.2em; font-weight: 600; margin-bottom: 0.75em; }',
+            '.ny-grid-episodes { display: grid; grid-template-columns: repeat(auto-fill, minmax(16.5em, 1fr)); gap: 0.85em; }',
+            '.ny-grid-movies { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.2em, 1fr)); gap: 0.9em; }',
+            '.ny-chips { display: flex; flex-wrap: wrap; gap: 0.5em; }',
 
-            /* Мороз только на карточках */
             '.ny-frost-card {',
-            '  position: relative; overflow: hidden; border-radius: 0.85em;',
-            '  background: rgba(20, 28, 38, 0.72);',
-            '  background-image: radial-gradient(circle at 0% 0%, rgba(186,230,253,0.18), transparent 46%), radial-gradient(circle at 100% 100%, rgba(125,211,252,0.16), transparent 50%);',
-            '  border: 1px solid rgba(186,230,253,0.24);',
-            '  box-shadow: inset 0 1px 0 rgba(224,242,254,0.32), inset 0 0 18px rgba(186,230,253,0.08);',
-            '  transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease;',
-            '}',
-            '.ny-frost-card::before {',
-            '  content: ""; position: absolute; inset: 0; pointer-events: none;',
-            '  background: linear-gradient(135deg, rgba(224,242,254,0.22) 0%, transparent 26%, transparent 74%, rgba(186,230,253,0.18) 100%);',
-            '  opacity: 0.7;',
-            '}',
-            '.ny-frost-card::after {',
-            '  content: "❄"; position: absolute; right: 0.55em; bottom: 0.45em; font-size: 1em;',
-            '  opacity: 0.24; pointer-events: none; color: #bae6fd;',
+            '  position: relative; border-radius: 0.75em;',
+            '  background: rgba(24, 34, 48, 0.8);',
+            '  border: 1px solid rgba(186, 230, 253, 0.22);',
+            '  cursor: pointer;',
             '}',
             '.ny-frost-card.focus, .ny-frost-card:hover {',
-            '  transform: translateY(-3px) scale(1.02);',
-            '  border-color: rgba(186,230,253,0.9);',
-            '  box-shadow: inset 0 1px 0 rgba(224,242,254,0.6), inset 0 0 24px rgba(186,230,253,0.2), 0 10px 24px -8px rgba(56,189,248,0.42);',
+            '  background: rgba(34, 52, 74, 0.94);',
+            '  border-color: #bae6fd;',
             '}',
 
-            '.ny-ep-card { padding: 1em; display: flex; flex-direction: column; gap: 0.55em; }',
+            '.ny-ep-card { padding: 0.95em; display: flex; flex-direction: column; gap: 0.5em; }',
             '.ny-ep-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5em; }',
-            '.ny-ep-code { padding: 0.2em 0.55em; border-radius: 0.4em; background: rgba(56,189,248,0.25); border: 1px solid rgba(186,230,253,0.45); font-family: monospace; font-size: 0.9em; font-weight: 700; color: #e0f2fe; }',
-            '.ny-ep-dur { font-size: 0.85em; opacity: 0.68; }',
-            '.ny-ep-series { font-size: 0.85em; opacity: 0.75; }',
-            '.ny-ep-title { font-size: 1.05em; font-weight: 600; line-height: 1.3; }',
+            '.ny-ep-code { padding: 0.18em 0.55em; border-radius: 0.35em; background: rgba(56,189,248,0.24); border: 1px solid rgba(186,230,253,0.4); font-family: monospace; font-size: 0.88em; font-weight: 700; color: #e0f2fe; }',
+            '.ny-ep-dur { font-size: 0.84em; opacity: 0.68; }',
+            '.ny-ep-series { font-size: 0.85em; opacity: 0.76; }',
+            '.ny-ep-title { font-size: 1.02em; font-weight: 600; line-height: 1.3; }',
 
-            '.ny-mv-card { padding: 0.6em; display: flex; flex-direction: column; gap: 0.55em; }',
-            '.ny-mv-poster { position: relative; width: 100%; padding-bottom: 148%; border-radius: 0.55em; overflow: hidden; background: rgba(255,255,255,0.06); }',
+            '.ny-mv-card { padding: 0.55em; display: flex; flex-direction: column; gap: 0.5em; }',
+            '.ny-mv-poster { position: relative; width: 100%; padding-bottom: 148%; border-radius: 0.5em; overflow: hidden; background: rgba(255,255,255,0.06); }',
             '.ny-mv-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }',
-            '.ny-mv-title { font-size: 0.98em; font-weight: 600; line-height: 1.25; }',
-            '.ny-mv-meta { font-size: 0.82em; opacity: 0.7; }',
+            '.ny-mv-title { font-size: 0.95em; font-weight: 600; line-height: 1.25; }',
+            '.ny-mv-meta { font-size: 0.8em; opacity: 0.7; }',
             '</style>'
         ].join('\n');
 
@@ -118,6 +122,10 @@
         var activeVibe = 'all';
         var activeSeries = null;
 
+        // Очередь подгрузки постеров (по 2 одновременно, чтобы не вешать сеть и UI)
+        var posterQueue = [];
+        var activePosterLoads = 0;
+
         function loadCatalog(done) {
             var cached = Lampa.Storage.get(CACHE_KEY, '');
             if (cached && cached.episodes && cached.movies) {
@@ -129,7 +137,7 @@
                 return;
             }
 
-            network.timeout(8000);
+            network.timeout(6000);
             network.silent(CATALOG_URL, function (data) {
                 if (!inited) return;
                 if (data && data.episodes && data.movies) {
@@ -144,47 +152,178 @@
         }
 
         function fetchTmdbCard(method, id, onSuccess, onError) {
+            var cacheKey = method + '_' + id;
+            var cache = getTmdbCache();
+            if (cache[cacheKey]) {
+                onSuccess(cache[cacheKey]);
+                return;
+            }
+
             var lang = Lampa.Storage.field('language') || 'ru';
             var url = Lampa.TMDB.api(method + '/' + id + '?api_key=' + Lampa.TMDB.key() + '&language=' + lang);
-            network.silent(url, onSuccess, onError || function () {});
+            network.silent(url, function (data) {
+                if (data && data.id) saveTmdbCache(cacheKey, data);
+                onSuccess(data);
+            }, onError || function () {});
+        }
+
+        function pumpPosterQueue() {
+            if (!inited) return;
+            while (activePosterLoads < 2 && posterQueue.length > 0) {
+                var job = posterQueue.shift();
+                (function (item) {
+                    activePosterLoads++;
+                    fetchTmdbCard('movie', item.id, function (tmdbData) {
+                        activePosterLoads--;
+                        if (inited && tmdbData && tmdbData.poster_path && item.img && item.img.length) {
+                            item.img.attr('src', Lampa.TMDB.image('t/p/w300' + tmdbData.poster_path));
+                        }
+                        pumpPosterQueue();
+                    }, function () {
+                        activePosterLoads--;
+                        pumpPosterQueue();
+                    });
+                })(job);
+            }
+        }
+
+        function enqueuePoster(id, imgEl) {
+            var cache = getTmdbCache();
+            var cached = cache['movie_' + id];
+            if (cached && cached.poster_path) {
+                imgEl.attr('src', Lampa.TMDB.image('t/p/w300' + cached.poster_path));
+                return;
+            }
+            posterQueue.push({ id: id, img: imgEl });
+            pumpPosterQueue();
+        }
+
+        function findOnlineComponent() {
+            var candidates = ['online', 'online_mod', 'lampac', 'online_prestige'];
+            for (var i = 0; i < candidates.length; i++) {
+                if (Lampa.Component && typeof Lampa.Component.get === 'function' && Lampa.Component.get(candidates[i])) {
+                    return candidates[i];
+                }
+            }
+            return '';
+        }
+
+        function launchQuickWatch(card, method, ep) {
+            if (ep) {
+                Lampa.Noty.show('🎄 Включай: ' + ep.series + ' · S' + pad(ep.season) + 'E' + pad(ep.episode) + ' — ' + ep.title);
+            }
+
+            var onlineComp = findOnlineComponent();
+            var title = card.title || card.name || '';
+            var origTitle = card.original_title || card.original_name || title;
+
+            if (onlineComp) {
+                Lampa.Activity.push({
+                    url: '',
+                    title: title,
+                    component: onlineComp,
+                    search: title,
+                    search_one: title,
+                    search_two: origTitle,
+                    movie: card,
+                    page: 1
+                });
+                return;
+            }
+
+            // Fallback: открываем карточку и автоматически жмём кнопку «Смотреть»
+            var autoOpened = false;
+            function onFullComplete(e) {
+                if (autoOpened) return;
+                if (e.type === 'complite' && e.object && e.object.id === card.id) {
+                    autoOpened = true;
+                    Lampa.Listener.remove('full', onFullComplete);
+                    setTimeout(function () {
+                        try {
+                            var render = e.object.activity.render();
+                            var playBtn = render.find('.button--play').not('.hide').first();
+                            if (!playBtn.length) playBtn = render.find('.view--online, .view--torrent').first();
+                            if (playBtn.length) playBtn.trigger('hover:enter');
+                        } catch (err) {}
+                    }, 120);
+                }
+            }
+
+            Lampa.Listener.follow('full', onFullComplete);
+            setTimeout(function () { Lampa.Listener.remove('full', onFullComplete); }, 6000);
+
+            Lampa.Activity.push({
+                url: '',
+                component: 'full',
+                id: card.id,
+                method: method,
+                card: card,
+                source: 'tmdb'
+            });
+        }
+
+        function openFullCard(card, method, ep) {
+            if (ep) {
+                Lampa.Noty.show('🎄 ' + ep.series + ' · S' + pad(ep.season) + 'E' + pad(ep.episode));
+            }
+            Lampa.Activity.push({
+                url: '',
+                component: 'full',
+                id: card.id,
+                method: method,
+                card: card,
+                source: 'tmdb'
+            });
         }
 
         function openEpisode(ep) {
             var code = 'S' + pad(ep.season) + 'E' + pad(ep.episode);
-            Lampa.Noty.show('Открываем ' + ep.series + ' · ' + code + ' — ' + ep.title);
-
             fetchTmdbCard('tv', ep.tmdb_id, function (card) {
-                if (!inited) return;
+                if (!inited || !card) return;
                 card.source = 'tmdb';
-                Lampa.Activity.push({
-                    url: '',
-                    component: 'full',
-                    id: card.id,
-                    method: 'tv',
-                    card: card,
-                    source: 'tmdb',
-                    ny_target_season: ep.season,
-                    ny_target_episode: ep.episode
+
+                Lampa.Select.show({
+                    title: ep.series + ' · ' + code,
+                    items: [
+                        { title: '▶ Быстрый просмотр (' + code + ')', action: 'quick' },
+                        { title: '📄 Открыть карточку сериала', action: 'card' },
+                        { title: '📺 Список всех серий', action: 'episodes' }
+                    ],
+                    onSelect: function (item) {
+                        if (item.action === 'quick') launchQuickWatch(card, 'tv', ep);
+                        else if (item.action === 'episodes') Lampa.Router.call('episodes', card);
+                        else openFullCard(card, 'tv', ep);
+                    },
+                    onBack: function () {
+                        Lampa.Controller.toggle('content');
+                    }
                 });
             }, function () {
-                Lampa.Noty.show('Не удалось загрузить карточку сериала из TMDB');
+                Lampa.Noty.show('Не удалось загрузить сериал из TMDB');
             });
         }
 
         function openMovie(mv) {
             fetchTmdbCard('movie', mv.tmdb_id, function (card) {
-                if (!inited) return;
+                if (!inited || !card) return;
                 card.source = 'tmdb';
-                Lampa.Activity.push({
-                    url: '',
-                    component: 'full',
-                    id: card.id,
-                    method: 'movie',
-                    card: card,
-                    source: 'tmdb'
+
+                Lampa.Select.show({
+                    title: mv.title,
+                    items: [
+                        { title: '▶ Быстрый просмотр', action: 'quick' },
+                        { title: '📄 Открыть карточку фильма', action: 'card' }
+                    ],
+                    onSelect: function (item) {
+                        if (item.action === 'quick') launchQuickWatch(card, 'movie', null);
+                        else openFullCard(card, 'movie', null);
+                    },
+                    onBack: function () {
+                        Lampa.Controller.toggle('content');
+                    }
                 });
             }, function () {
-                Lampa.Noty.show('Не удалось загрузить карточку фильма из TMDB');
+                Lampa.Noty.show('Не удалось загрузить фильм из TMDB');
             });
         }
 
@@ -198,10 +337,17 @@
             else openMovie(pick.data);
         }
 
+        function bindCardFocus(el) {
+            el.on('hover:focus', function () {
+                lastFocus = el[0];
+                scroll.update(el, true);
+            });
+        }
+
         function renderContent() {
+            posterQueue = [];
             html.empty();
 
-            // Header
             var head = $(
                 '<div class="ny-head">' +
                     '<div>' +
@@ -214,23 +360,24 @@
 
             var randomBtn = $('<div class="ny-btn selector">🎲 Мне повезёт</div>');
             randomBtn.on('hover:enter', pickRandom);
+            bindCardFocus(randomBtn);
             head.find('.ny-actions').append(randomBtn);
             html.append(head);
 
-            // Vibe filters
             var filters = $('<div class="ny-filters"></div>');
             VIBES.forEach(function (v) {
                 var btn = $('<div class="ny-btn selector' + (activeVibe === v.id ? ' ny-btn--active' : '') + '">' + v.label + '</div>');
                 btn.on('hover:enter', function () {
+                    if (activeVibe === v.id) return;
                     activeVibe = v.id;
                     renderContent();
                     Lampa.Controller.collectionSet(scroll.render(true));
                 });
+                bindCardFocus(btn);
                 filters.append(btn);
             });
             html.append(filters);
 
-            // Episodes section
             var filteredEps = catalog.episodes.filter(function (ep) {
                 var okVibe = activeVibe === 'all' || ep.vibe === activeVibe;
                 var okSeries = !activeSeries || ep.series === activeSeries;
@@ -245,7 +392,7 @@
                 var card = $(
                     '<div class="ny-frost-card ny-ep-card selector">' +
                         '<div class="ny-ep-top">' +
-                            '<span class="ny-ep-code">' + code + '</span>' +
+                            '<span class="ny-ep-code">❄ ' + code + '</span>' +
                             '<span class="ny-ep-dur">' + (ep.duration || '') + '</span>' +
                         '</div>' +
                         '<div class="ny-ep-series">' + ep.series + '</div>' +
@@ -253,12 +400,11 @@
                     '</div>'
                 );
                 card.on('hover:enter', function () { openEpisode(ep); });
-                card.on('hover:focus', function () { lastFocus = card[0]; });
+                bindCardFocus(card);
                 epGrid.append(card);
             });
             html.append(epSection);
 
-            // Series chips
             var seriesCounts = {};
             catalog.episodes.forEach(function (ep) {
                 seriesCounts[ep.series] = (seriesCounts[ep.series] || 0) + 1;
@@ -274,11 +420,11 @@
                     renderContent();
                     Lampa.Controller.collectionSet(scroll.render(true));
                 });
+                bindCardFocus(chip);
                 chipsWrap.append(chip);
             });
             html.append(chipsSection);
 
-            // Movies section
             var filteredMovies = catalog.movies.filter(function (m) {
                 return activeVibe === 'all' || m.vibe === activeVibe;
             });
@@ -295,13 +441,10 @@
                     '</div>'
                 );
 
-                fetchTmdbCard('movie', mv.tmdb_id, function (tmdbData) {
-                    if (!inited || !tmdbData || !tmdbData.poster_path) return;
-                    card.find('img').attr('src', Lampa.TMDB.image('t/p/w300' + tmdbData.poster_path));
-                });
+                enqueuePoster(mv.tmdb_id, card.find('img'));
 
                 card.on('hover:enter', function () { openMovie(mv); });
-                card.on('hover:focus', function () { lastFocus = card[0]; });
+                bindCardFocus(card);
                 mvGrid.append(card);
             });
             html.append(mvSection);
@@ -356,6 +499,7 @@
         this.render = function () { return scroll.render(); };
         this.destroy = function () {
             inited = false;
+            posterQueue = [];
             network.clear();
             scroll.destroy();
             html.remove();
@@ -367,7 +511,7 @@
 
         var manifest = {
             type: 'video',
-            version: '1.0.0',
+            version: '1.1.0',
             name: 'Новый год',
             description: 'Новогодние фильмы и серии мультсериалов',
             component: 'newyear_main'
