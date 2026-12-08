@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "updated": "2026-12-08",
   "episodes": [
     {
@@ -253,38 +253,6 @@
       "vibe": "company"
     },
     {
-      "tmdb_id": 15632,
-      "series": "Шоу Кливленда",
-      "season": 1,
-      "episode": 9,
-      "title": "Рождество Кливленда Брауна",
-      "vibe": "company"
-    },
-    {
-      "tmdb_id": 15632,
-      "series": "Шоу Кливленда",
-      "season": 2,
-      "episode": 8,
-      "title": "Рождество Энн Мюррей",
-      "vibe": "company"
-    },
-    {
-      "tmdb_id": 15632,
-      "series": "Шоу Кливленда",
-      "season": 3,
-      "episode": 7,
-      "title": "Умрите трудно",
-      "vibe": "company"
-    },
-    {
-      "tmdb_id": 15632,
-      "series": "Шоу Кливленда",
-      "season": 4,
-      "episode": 6,
-      "title": "Кливленд просит прощение",
-      "vibe": "company"
-    },
-    {
       "tmdb_id": 1433,
       "series": "Американский папаша!",
       "season": 2,
@@ -450,94 +418,6 @@
       "season": 5,
       "episode": 7,
       "title": "Очень счастливого, блядь, рождества",
-      "vibe": "company"
-    },
-    {
-      "tmdb_id": 32726,
-      "series": "Закусочная Боба",
-      "season": 3,
-      "episode": 9,
-      "title": "Возрадуйтесь, манекены",
-      "vibe": "company"
-    },
-    {
-      "tmdb_id": 32726,
-      "series": "Закусочная Боба",
-      "season": 4,
-      "episode": 8,
-      "title": "Рождество в машине",
-      "vibe": "company"
-    },
-    {
-      "tmdb_id": 32726,
-      "series": "Закусочная Боба",
-      "season": 5,
-      "episode": 6,
-      "title": "Отец Боба",
-      "vibe": "company"
-    },
-    {
-      "tmdb_id": 32726,
-      "series": "Закусочная Боба",
-      "season": 6,
-      "episode": 5,
-      "title": "Хорошее ледовое шоу",
-      "vibe": "company"
-    },
-    {
-      "tmdb_id": 32726,
-      "series": "Закусочная Боба",
-      "season": 7,
-      "episode": 7,
-      "title": "Последний пряничный домик слева",
-      "vibe": "company"
-    },
-    {
-      "tmdb_id": 32726,
-      "series": "Закусочная Боба",
-      "season": 8,
-      "episode": 6,
-      "title": "Уныление",
-      "vibe": "company"
-    },
-    {
-      "tmdb_id": 32726,
-      "series": "Закусочная Боба",
-      "season": 9,
-      "episode": 10,
-      "title": "Лучше прочь с горки",
-      "vibe": "company"
-    },
-    {
-      "tmdb_id": 32726,
-      "series": "Закусочная Боба",
-      "season": 10,
-      "episode": 10,
-      "title": "Устрой себе почтовое Линдовое рождество",
-      "vibe": "company"
-    },
-    {
-      "tmdb_id": 32726,
-      "series": "Закусочная Боба",
-      "season": 11,
-      "episode": 10,
-      "title": "Яхтенный или хороший",
-      "vibe": "company"
-    },
-    {
-      "tmdb_id": 32726,
-      "series": "Закусочная Боба",
-      "season": 12,
-      "episode": 10,
-      "title": "Рождественский облом Джина",
-      "vibe": "company"
-    },
-    {
-      "tmdb_id": 32726,
-      "series": "Закусочная Боба",
-      "season": 13,
-      "episode": 10,
-      "title": "Бедственное положение перед Рождеством",
       "vibe": "company"
     },
     {
@@ -1226,30 +1106,6 @@
       "season": 3,
       "episode": 13,
       "title": "Особенный праздник",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 31132,
-      "series": "Обычный Мультик",
-      "season": 4,
-      "episode": 9,
-      "title": "Новогодний выпуск",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 31132,
-      "series": "Обычный Мультик",
-      "season": 6,
-      "episode": 9,
-      "title": "Обмен подарками",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 31132,
-      "series": "Обычный Мультик",
-      "season": 6,
-      "episode": 10,
-      "title": "С Рождеством, Мордахей",
       "vibe": "cozy"
     },
     {
