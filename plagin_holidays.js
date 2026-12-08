@@ -77,6 +77,8 @@
             '.ny-section__title { font-size: 1.25em; font-weight: 600; margin-bottom: 0.8em; }',
             '.ny-chips { display: flex; flex-wrap: wrap; gap: 0.5em; margin-bottom: 1em; }',
             '.ny-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5em, 1fr)); gap: 1.1em; }',
+            '.ny-ep-grid { grid-template-columns: repeat(auto-fill, minmax(17.5em, 1fr)); }',
+            '.ny-ep-grid .card__view { padding-bottom: 56.25% !important; }',
             '.ny-cards-grid .card { width: 100% !important; margin: 0 !important; }',
             '.ny-cards-grid .card__view { border: 1px solid rgba(186, 230, 253, 0.28); }',
             '.ny-cards-grid .card.focus .card__view, .ny-cards-grid .card:hover .card__view { border-color: #bae6fd; }',
@@ -172,14 +174,45 @@
             });
         }
 
+        function enqueueEpisodeStill(ep, cardEl) {
+            var epKey = 'ep_' + ep.tmdb_id + '_' + ep.season + '_' + ep.episode;
+            var cache = getTmdbCache();
+            if (cache[epKey] && cache[epKey].still_path) {
+                cardEl.find('.card__img').attr('src', Lampa.TMDB.image('t/p/w500' + cache[epKey].still_path));
+                return;
+            }
+            tmdbQueue.push({
+                method: 'tv',
+                id: ep.tmdb_id + '/season/' + ep.season + '/episode/' + ep.episode,
+                cacheKeyOverride: epKey,
+                onData: function (epData) {
+                    if (epData && epData.still_path) {
+                        cardEl.find('.card__img').attr('src', Lampa.TMDB.image('t/p/w500' + epData.still_path));
+                    }
+                }
+            });
+            pumpQueue();
+        }
+
         function pumpQueue() {
             if (!inited) return;
             while (activeLoads < 3 && tmdbQueue.length > 0) {
                 var job = tmdbQueue.shift();
                 (function (item) {
                     activeLoads++;
-                    fetchTmdbCard(item.method, item.id, function (tmdbData) {
+                    var cacheKey = item.cacheKeyOverride || (item.method + '_' + item.id);
+                    var cache = getTmdbCache();
+                    if (cache[cacheKey]) {
                         activeLoads--;
+                        if (inited) item.onData(cache[cacheKey]);
+                        pumpQueue();
+                        return;
+                    }
+                    var lang = Lampa.Storage.field('language') || 'ru';
+                    var url = Lampa.TMDB.api(item.method + '/' + item.id + '?api_key=' + Lampa.TMDB.key() + '&language=' + lang);
+                    network.silent(url, function (tmdbData) {
+                        activeLoads--;
+                        if (tmdbData && (tmdbData.id || tmdbData.still_path)) saveTmdbCache(cacheKey, tmdbData);
                         if (inited && tmdbData) item.onData(tmdbData);
                         pumpQueue();
                     }, function () {
@@ -202,12 +235,21 @@
         }
 
         function findOnlineComponent() {
-            var candidates = ['online', 'online_mod', 'lampac', 'online_prestige'];
+            var candidates = ['lampac', 'online_prestige', 'online_mod', 'online', 'bwa', 'modss_online'];
             for (var i = 0; i < candidates.length; i++) {
                 if (Lampa.Component && typeof Lampa.Component.get === 'function' && Lampa.Component.get(candidates[i])) {
                     return candidates[i];
                 }
             }
+            try {
+                var plugins = (Lampa.Manifest && Array.isArray(Lampa.Manifest.plugins)) ? Lampa.Manifest.plugins : [];
+                for (var j = 0; j < plugins.length; j++) {
+                    var p = plugins[j];
+                    if (p && p.component && (p.type === 'online' || /online|lampac|bwa/i.test(p.component))) {
+                        if (Lampa.Component.get(p.component)) return p.component;
+                    }
+                }
+            } catch (e) {}
             return '';
         }
 
@@ -449,8 +491,16 @@
                     subtitle: ep.series + (ep.duration ? ' · ' + ep.duration : '')
                 });
                 enqueueTmdb('tv', ep.tmdb_id, function (tmdbData) {
-                    applyTmdbToCard(card, tmdbData, ep.title, ep.series);
+                    if (tmdbData) {
+                        card[0].card_data = tmdbData;
+                        var curSrc = card.find('.card__img').attr('src') || '';
+                        if (curSrc.indexOf('img_load.svg') !== -1) {
+                            var fallbackImg = tmdbData.backdrop_path || tmdbData.poster_path;
+                            if (fallbackImg) card.find('.card__img').attr('src', Lampa.TMDB.image('t/p/w500' + fallbackImg));
+                        }
+                    }
                 });
+                enqueueEpisodeStill(ep, card);
                 card.on('hover:enter', function () { openEpisode(ep); });
                 bindFocus(card);
                 epGrid.append(card);
