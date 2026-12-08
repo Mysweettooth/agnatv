@@ -5,8 +5,10 @@
     window.plugin_newyear_ready = true;
 
     var CATALOG_URL = 'https://raw.githubusercontent.com/Mysweettooth/askytv/refs/heads/main/catalog_newyear.json';
-    var CACHE_KEY = 'newyear_catalog_cache_v5';
-    var TMDB_CACHE_KEY = 'newyear_tmdb_cache_v2';
+    var KINOAPI_BASE = 'https://kinoapi.lampac.dev/api/v1';
+    var KINOAPI_KEY = 'kino_live_ZOk8SErX0zJRw2r-JFc31LI1b5rDEmxz0Gw1-fmBj5I';
+    var CACHE_KEY = 'newyear_catalog_cache_v7';
+    var TMDB_CACHE_KEY = 'newyear_tmdb_cache_v3';
 
     var FALLBACK_CATALOG = {
         version: 4,
@@ -34,7 +36,7 @@
         { id: 'candles', title: '🕯️ Зажигаем свечи и берём плед', query: 'with_keywords=207317|1442|10794&with_genres=10749,18&vote_count.gte=100&sort_by=vote_average.desc' },
         { id: 'chips', title: '🍿 Открываем чипсы', query: 'with_keywords=207317|65|1442&with_genres=35&vote_count.gte=100&sort_by=popularity.desc' },
         { id: 'magic', title: '❄️ Заснеженная сказка и магия', query: 'with_keywords=1442|10794|263324&with_genres=14,12,16&vote_count.gte=150&sort_by=popularity.desc' },
-        { id: 'blizzard', title: '🌪️ Когда за окном метель', query: 'with_keywords=1442|10794|232555&with_genres=28,53,27&vote_count.gte=200&sort_by=vote_count.desc' },
+        { id: 'blizzard', title: '💩 Обосраться под ёлку', query: 'with_keywords=1442|10794|232555|207317&with_genres=27,53&vote_count.gte=80&sort_by=vote_count.desc', curatedKey: 'horror_movies' },
         { id: 'top', title: '🥂 Зимний топ с высоким рейтингом', query: 'with_keywords=207317|1442&vote_average.gte=7.0&vote_count.gte=300&sort_by=vote_average.desc' }
     ];
 
@@ -56,6 +58,70 @@
 
     function pad(n) {
         return n < 10 ? '0' + n : '' + n;
+    }
+
+    function extractTmdbPath(url) {
+        if (!url) return '';
+        var m = String(url).match(/\/t\/p\/[^/]+(\/.*)$/);
+        return m ? m[1] : url;
+    }
+
+    function normalizeKinoApiCard(raw, method) {
+        var d = raw && raw.data ? raw.data : raw;
+        if (!d || !d.id || !d.id.tmdb) return null;
+        var titleRu = (d.title && (d.title.ru || d.title.original)) || '';
+        var titleOrig = (d.title && d.title.original) || titleRu;
+        var desc = (d.description && (d.description.ru || d.description.short)) || '';
+        var imgs = d.images || {};
+        var poster = extractTmdbPath(imgs.posterW342 || imgs.posterW500 || imgs.poster || '');
+        var backdrop = extractTmdbPath(imgs.backdropW780 || imgs.backdrop || imgs.backdropOriginal || '');
+        var relDate = (d.release && d.release.date) ? d.release.date : ((d.release && d.release.year) ? (d.release.year + '-01-01') : '');
+        var ratings = d.ratings || {};
+        var vote = (ratings.kinopoisk && ratings.kinopoisk.value) || (ratings.tmdb && ratings.tmdb.value) || (ratings.imdb && ratings.imdb.value) || 0;
+        var genres = Array.isArray(d.genres) ? d.genres.map(function (g) { return typeof g === 'string' ? { name: g } : g; }) : [];
+        var isTv = method === 'tv' || d.type === 'tv';
+
+        var card = {
+            id: d.id.tmdb,
+            kinopoisk_id: d.id.kinopoisk || null,
+            imdb_id: d.id.imdb || null,
+            overview: desc,
+            poster_path: poster,
+            backdrop_path: backdrop,
+            vote_average: vote,
+            genres: genres,
+            source: 'tmdb'
+        };
+        if (isTv) {
+            card.name = titleRu;
+            card.original_name = titleOrig;
+            card.first_air_date = relDate;
+        } else {
+            card.title = titleRu;
+            card.original_title = titleOrig;
+            card.release_date = relDate;
+        }
+        return card;
+    }
+
+    function normalizeKinoApiEpisode(raw) {
+        var d = raw && raw.data ? raw.data : raw;
+        if (!d) return null;
+        return {
+            still_path: extractTmdbPath(d.still_path || ''),
+            overview: d.overview_ru || d.overview_en || '',
+            name: d.name_ru || d.name_en || ''
+        };
+    }
+
+    function fetchFromKinoApi(network, path, onOk, onErr) {
+        network.silent(KINOAPI_BASE + path, onOk, onErr, false, {
+            dataType: 'json',
+            headers: {
+                'X-API-Key': KINOAPI_KEY,
+                'Accept-Language': 'ru'
+            }
+        });
     }
 
     function injectStyles() {
@@ -275,19 +341,35 @@
                         return;
                     }
                     activeEpLoads++;
-                    var lang = Lampa.Storage.field('language') || 'ru';
-                    var url = Lampa.TMDB.api('tv/' + item.ep.tmdb_id + '/season/' + item.ep.season + '/episode/' + item.ep.episode + '?api_key=' + Lampa.TMDB.key() + '&language=' + lang);
-                    network.silent(url, function (epData) {
+                    var epPath = '/tv/by/tmdb/' + item.ep.tmdb_id + '/seasons/' + item.ep.season + '/episodes/' + item.ep.episode;
+                    fetchFromKinoApi(network, epPath, function (raw) {
                         activeEpLoads--;
+                        var epData = normalizeKinoApiEpisode(raw);
                         if (epData && (epData.still_path || epData.overview || epData.name)) {
                             saveTmdbCache(epKey, epData);
+                            if (inited) applyEpData(epData, item.row);
+                            pumpEpQueue();
+                            return;
                         }
-                        if (inited && epData) applyEpData(epData, item.row);
-                        pumpEpQueue();
+                        fallbackTmdbEp();
                     }, function () {
                         activeEpLoads--;
-                        pumpEpQueue();
+                        fallbackTmdbEp();
                     });
+
+                    function fallbackTmdbEp() {
+                        var lang = Lampa.Storage.field('language') || 'ru';
+                        var url = Lampa.TMDB.api('tv/' + item.ep.tmdb_id + '/season/' + item.ep.season + '/episode/' + item.ep.episode + '?api_key=' + Lampa.TMDB.key() + '&language=' + lang);
+                        network.silent(url, function (epData) {
+                            if (epData && (epData.still_path || epData.overview || epData.name)) {
+                                saveTmdbCache(epKey, epData);
+                            }
+                            if (inited && epData) applyEpData(epData, item.row);
+                            pumpEpQueue();
+                        }, function () {
+                            pumpEpQueue();
+                        });
+                    }
                 })(job);
             }
         }
@@ -500,12 +582,25 @@
                 return;
             }
 
-            var lang = Lampa.Storage.field('language') || 'ru';
-            var url = Lampa.TMDB.api(method + '/' + id + '?api_key=' + Lampa.TMDB.key() + '&language=' + lang);
-            network.silent(url, function (data) {
-                if (data && data.id) saveTmdbCache(cacheKey, data);
-                onSuccess(data);
-            }, onError || function () {});
+            var kType = method === 'tv' ? 'tv' : 'movie';
+            fetchFromKinoApi(network, '/titles/by/tmdb/' + id + '?type=' + kType + '&view=compact', function (raw) {
+                var card = normalizeKinoApiCard(raw, method);
+                if (card && card.id) {
+                    saveTmdbCache(cacheKey, card);
+                    onSuccess(card);
+                    return;
+                }
+                fallbackTmdb();
+            }, fallbackTmdb);
+
+            function fallbackTmdb() {
+                var lang = Lampa.Storage.field('language') || 'ru';
+                var url = Lampa.TMDB.api(method + '/' + id + '?api_key=' + Lampa.TMDB.key() + '&language=' + lang);
+                network.silent(url, function (data) {
+                    if (data && data.id) saveTmdbCache(cacheKey, data);
+                    onSuccess(data);
+                }, onError || function () {});
+            }
         }
 
         function fetchDiscoverRow(rowDef, page, done) {
@@ -543,6 +638,11 @@
             catalog.movies.forEach(function (m) {
                 if (m && m.tmdb_id) usedMovieIds[m.tmdb_id] = true;
             });
+            if (Array.isArray(catalog.horror_movies)) {
+                catalog.horror_movies.forEach(function (m) {
+                    if (m && m.tmdb_id) usedMovieIds[m.tmdb_id] = true;
+                });
+            }
             var idx = 0;
             function next() {
                 if (!inited) return;
@@ -570,12 +670,9 @@
                         pumpQueue();
                         return;
                     }
-                    var lang = Lampa.Storage.field('language') || 'ru';
-                    var url = Lampa.TMDB.api(item.method + '/' + item.id + '?api_key=' + Lampa.TMDB.key() + '&language=' + lang);
-                    network.silent(url, function (tmdbData) {
+                    fetchTmdbCard(item.method, item.id, function (cardData) {
                         activeLoads--;
-                        if (tmdbData && tmdbData.id) saveTmdbCache(cacheKey, tmdbData);
-                        if (inited && tmdbData) item.onData(tmdbData);
+                        if (inited && cardData) item.onData(cardData);
                         pumpQueue();
                     }, function () {
                         activeLoads--;
@@ -637,6 +734,9 @@
         function pickRandom() {
             var pool = [];
             catalog.episodes.forEach(function (e) { pool.push({ kind: 'episode', data: e }); });
+            if (Array.isArray(catalog.live_episodes)) {
+                catalog.live_episodes.forEach(function (e) { pool.push({ kind: 'episode', data: e }); });
+            }
             catalog.movies.forEach(function (m) { pool.push({ kind: 'movie', data: m }); });
             DISCOVER_ROWS.forEach(function (r) {
                 discoverState[r.id].items.forEach(function (m) { pool.push({ kind: 'movie', data: m }); });
@@ -805,6 +905,42 @@
                 html.append(otherSection);
             }
 
+            // Культовые игровые сериалы (Друзья, Офис, КЯВВМ, ТБВ и др.)
+            if (Array.isArray(catalog.live_episodes) && catalog.live_episodes.length) {
+                var liveMap = {};
+                catalog.live_episodes.forEach(function (ep) {
+                    if (!liveMap[ep.tmdb_id]) {
+                        liveMap[ep.tmdb_id] = { tmdb_id: ep.tmdb_id, name: ep.series, count: 0, episodes: [] };
+                    }
+                    liveMap[ep.tmdb_id].count++;
+                    liveMap[ep.tmdb_id].episodes.push(ep);
+                });
+                var liveList = Object.keys(liveMap).map(function (k) { return liveMap[k]; });
+                liveList.sort(function (a, b) { return b.count - a.count; });
+
+                var liveSection = $(
+                    '<div class="ny-section">' +
+                        '<div class="ny-section__head"><div class="ny-section__title">🎬 Культовые сериалы: праздничные серии</div></div>' +
+                        '<div class="ny-hrow ny-live-series-grid"></div>' +
+                    '</div>'
+                );
+                var liveGrid = liveSection.find('.ny-live-series-grid');
+                liveList.forEach(function (s) {
+                    var card = createNativeCard({
+                        title: s.name,
+                        subtitle: s.count === 1 ? '1 праздничная серия' : (s.count + ' праздничных серий'),
+                        countBadge: '❄ ' + s.count
+                    });
+                    enqueueTmdb('tv', s.tmdb_id, function (tmdbData) {
+                        applyTmdbToCard(card, tmdbData, s.name, s.count + ' сер.');
+                    });
+                    card.on('hover:enter', function () { openSeriesPage(s); });
+                    bindFocus(card);
+                    liveGrid.append(card);
+                });
+                html.append(liveSection);
+            }
+
             // Курируемые хиты из catalog_newyear.json
             if (catalog.movies.length) {
                 var mvSection = $('<div class="ny-section"><div class="ny-section__head"><div class="ny-section__title">🥂 Новогодние хиты и классика</div></div><div class="ny-hrow ny-mv-grid"></div></div>');
@@ -824,10 +960,11 @@
                 html.append(mvSection);
             }
 
-            // Жанровые ленты из TMDB Discover
+            // Жанровые ленты (курируемые + TMDB Discover)
             DISCOVER_ROWS.forEach(function (rowDef) {
                 var st = discoverState[rowDef.id];
-                if (!st.items.length) return;
+                var curatedItems = (rowDef.curatedKey && Array.isArray(catalog[rowDef.curatedKey])) ? catalog[rowDef.curatedKey] : [];
+                if (!st.items.length && !curatedItems.length) return;
 
                 var sec = $(
                     '<div class="ny-section">' +
@@ -839,6 +976,19 @@
                     '</div>'
                 );
                 var grid = sec.find('.ny-hrow');
+
+                curatedItems.forEach(function (cm) {
+                    var card = createNativeCard({
+                        title: cm.title,
+                        subtitle: (cm.kind || 'Фильм') + ' · ' + (cm.year || '')
+                    });
+                    enqueueTmdb('movie', cm.tmdb_id, function (tmdbData) {
+                        applyTmdbToCard(card, tmdbData, cm.title, cm.year);
+                    });
+                    card.on('hover:enter', function () { openMovie(cm); });
+                    bindFocus(card);
+                    grid.append(card);
+                });
 
                 st.items.forEach(function (m) {
                     var yr = (m.release_date || '').slice(0, 4);
