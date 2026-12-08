@@ -4,32 +4,31 @@
     if (window.plugin_newyear_ready) return;
     window.plugin_newyear_ready = true;
 
-    // Замени на raw-ссылку твоего репозитория на GitHub:
     var CATALOG_URL = 'https://raw.githubusercontent.com/Mysweettooth/askytv/refs/heads/main/catalog_newyear.json';
-    var CACHE_KEY = 'newyear_catalog_cache_v1';
-    var TMDB_CACHE_KEY = 'newyear_tmdb_cache_v1';
+    var CACHE_KEY = 'newyear_catalog_cache_v2';
+    var TMDB_CACHE_KEY = 'newyear_tmdb_cache_v2';
 
     var FALLBACK_CATALOG = {
-        version: 1,
+        version: 2,
         episodes: [
-            { tmdb_id: 38472, series: 'Смешарики', season: 1, episode: 18, title: 'Операция «Дед Мороз»', vibe: 'family', duration: '6 мин' },
-            { tmdb_id: 38472, series: 'Смешарики', season: 1, episode: 52, title: 'Куда уходит Старый год?', vibe: 'family', duration: '6 мин' },
-            { tmdb_id: 456, series: 'Симпсоны', season: 1, episode: 1, title: 'Simpsons Roasting on an Open Fire', vibe: 'cozy', duration: '23 мин' },
-            { tmdb_id: 456, series: 'Симпсоны', season: 7, episode: 11, title: 'Marge Be Not Proud', vibe: 'cozy', duration: '22 мин' },
-            { tmdb_id: 1877, series: 'Финес и Ферб', season: 2, episode: 22, title: 'Рождественские каникулы', vibe: 'family', duration: '44 мин' },
-            { tmdb_id: 615, series: 'Футурама', season: 2, episode: 4, title: 'Xmas Story', vibe: 'company', duration: '22 мин' },
+            { tmdb_id: 6589, series: 'Смешарики', season: 1, episode: 18, title: 'Операция «Дед Мороз»', vibe: 'family', duration: '6 мин' },
+            { tmdb_id: 6589, series: 'Смешарики', season: 1, episode: 52, title: 'Куда уходит Старый год?', vibe: 'family', duration: '6 мин' },
+            { tmdb_id: 456, series: 'Симпсоны', season: 1, episode: 1, title: 'Симпсонов жарят на открытом огне', vibe: 'cozy', duration: '23 мин' },
+            { tmdb_id: 456, series: 'Симпсоны', season: 7, episode: 11, title: 'Мардж не гордится', vibe: 'cozy', duration: '22 мин' },
+            { tmdb_id: 1434, series: 'Гриффины', season: 3, episode: 16, title: 'Весьма необычное Рождество Гриффинов', vibe: 'company', duration: '22 мин' },
+            { tmdb_id: 615, series: 'Футурама', season: 2, episode: 4, title: 'Рождественская история (Xmas Story)', vibe: 'company', duration: '22 мин' },
             { tmdb_id: 60625, series: 'Рик и Морти', season: 1, episode: 3, title: 'Анатомический парк', vibe: 'company', duration: '22 мин' },
             { tmdb_id: 2190, series: 'Южный Парк', season: 1, episode: 9, title: 'Мистер Хэнки, рождественская какашка', vibe: 'action', duration: '22 мин' }
         ],
         movies: [
-            { tmdb_id: 25151, title: 'Ирония судьбы, или С лёгким паром!', year: 1975, vibe: 'company', kind: 'Фильм' },
+            { tmdb_id: 43430, title: 'Ирония судьбы, или С лёгким паром!', year: 1975, vibe: 'company', kind: 'Фильм' },
+            { tmdb_id: 41977, title: 'Чародеи', year: 1982, vibe: 'company', kind: 'Фильм' },
             { tmdb_id: 771, title: 'Один дома', year: 1990, vibe: 'family', kind: 'Фильм' },
             { tmdb_id: 508965, title: 'Клаус', year: 2019, vibe: 'family', kind: 'Мультфильм' },
-            { tmdb_id: 5255, title: 'Полярный экспресс', year: 2004, vibe: 'family', kind: 'Мультфильм' },
+            { tmdb_id: 5255, title: 'Полярный Экспресс', year: 2004, vibe: 'family', kind: 'Мультфильм' },
             { tmdb_id: 360920, title: 'Гринч', year: 2018, vibe: 'family', kind: 'Мультфильм' },
             { tmdb_id: 562, title: 'Крепкий орешек', year: 1988, vibe: 'action', kind: 'Фильм' },
-            { tmdb_id: 1581, title: 'Отпуск по обмену', year: 2006, vibe: 'cozy', kind: 'Фильм' },
-            { tmdb_id: 64377, title: 'Чародеи', year: 1982, vibe: 'company', kind: 'Фильм' }
+            { tmdb_id: 1581, title: 'Отпуск по обмену', year: 2006, vibe: 'cozy', kind: 'Фильм' }
         ]
     };
 
@@ -64,47 +63,25 @@
     function injectStyles() {
         if ($('#newyear-plugin-styles').length) return;
 
-        // Облегчённый морозный стиль без тяжёлых box-shadow/blur/scale для плавной работы на ТВ
         var css = [
             '<style id="newyear-plugin-styles">',
-            '.ny-wrap { padding: 1.4em 2em 4em; }',
-            '.ny-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1em; margin-bottom: 1.2em; padding: 1em 1.3em; border-radius: 0.8em; background: rgba(255,255,255,0.04); border: 1px solid rgba(186,230,253,0.18); }',
-            '.ny-head__title { font-size: 1.55em; font-weight: 700; margin-bottom: 0.15em; }',
-            '.ny-head__sub { font-size: 0.92em; opacity: 0.72; }',
-            '.ny-actions { display: flex; flex-wrap: wrap; gap: 0.6em; align-items: center; }',
-            '.ny-btn { padding: 0.6em 1.05em; border-radius: 0.55em; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); font-size: 0.92em; cursor: pointer; }',
+            '.ny-wrap { padding: 1.2em 2em 4em; }',
+            '.ny-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1em; margin-bottom: 1.1em; padding: 0.9em 1.2em; border-radius: 0.8em; background: rgba(255,255,255,0.04); border: 1px solid rgba(186,230,253,0.18); }',
+            '.ny-head__title { font-size: 1.5em; font-weight: 700; margin-bottom: 0.15em; }',
+            '.ny-head__sub { font-size: 0.9em; opacity: 0.72; }',
+            '.ny-btn { padding: 0.55em 1em; border-radius: 0.55em; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); font-size: 0.9em; cursor: pointer; }',
             '.ny-btn.focus, .ny-btn:hover { background: rgba(125,211,252,0.24); border-color: #bae6fd; }',
             '.ny-btn--active { background: rgba(56,189,248,0.28); border-color: #7dd3fc; font-weight: 600; }',
             '.ny-filters { display: flex; flex-wrap: wrap; gap: 0.5em; margin-bottom: 1.4em; }',
-            '.ny-section { margin-bottom: 1.8em; }',
-            '.ny-section__title { font-size: 1.2em; font-weight: 600; margin-bottom: 0.75em; }',
-            '.ny-grid-episodes { display: grid; grid-template-columns: repeat(auto-fill, minmax(16.5em, 1fr)); gap: 0.85em; }',
-            '.ny-grid-movies { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.2em, 1fr)); gap: 0.9em; }',
-            '.ny-chips { display: flex; flex-wrap: wrap; gap: 0.5em; }',
-
-            '.ny-frost-card {',
-            '  position: relative; border-radius: 0.75em;',
-            '  background: rgba(24, 34, 48, 0.8);',
-            '  border: 1px solid rgba(186, 230, 253, 0.22);',
-            '  cursor: pointer;',
-            '}',
-            '.ny-frost-card.focus, .ny-frost-card:hover {',
-            '  background: rgba(34, 52, 74, 0.94);',
-            '  border-color: #bae6fd;',
-            '}',
-
-            '.ny-ep-card { padding: 0.95em; display: flex; flex-direction: column; gap: 0.5em; }',
-            '.ny-ep-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5em; }',
-            '.ny-ep-code { padding: 0.18em 0.55em; border-radius: 0.35em; background: rgba(56,189,248,0.24); border: 1px solid rgba(186,230,253,0.4); font-family: monospace; font-size: 0.88em; font-weight: 700; color: #e0f2fe; }',
-            '.ny-ep-dur { font-size: 0.84em; opacity: 0.68; }',
-            '.ny-ep-series { font-size: 0.85em; opacity: 0.76; }',
-            '.ny-ep-title { font-size: 1.02em; font-weight: 600; line-height: 1.3; }',
-
-            '.ny-mv-card { padding: 0.55em; display: flex; flex-direction: column; gap: 0.5em; }',
-            '.ny-mv-poster { position: relative; width: 100%; padding-bottom: 148%; border-radius: 0.5em; overflow: hidden; background: rgba(255,255,255,0.06); }',
-            '.ny-mv-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }',
-            '.ny-mv-title { font-size: 0.95em; font-weight: 600; line-height: 1.25; }',
-            '.ny-mv-meta { font-size: 0.8em; opacity: 0.7; }',
+            '.ny-section { margin-bottom: 2em; }',
+            '.ny-section__title { font-size: 1.25em; font-weight: 600; margin-bottom: 0.8em; }',
+            '.ny-chips { display: flex; flex-wrap: wrap; gap: 0.5em; margin-bottom: 1em; }',
+            '.ny-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5em, 1fr)); gap: 1.1em; }',
+            '.ny-cards-grid .card { width: 100% !important; margin: 0 !important; }',
+            '.ny-cards-grid .card__view { border: 1px solid rgba(186, 230, 253, 0.28); }',
+            '.ny-cards-grid .card.focus .card__view, .ny-cards-grid .card:hover .card__view { border-color: #bae6fd; }',
+            '.ny-ep-badge { position: absolute; top: 0.5em; left: 0.5em; z-index: 3; padding: 0.22em 0.55em; border-radius: 0.35em; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(186, 230, 253, 0.55); font-family: monospace; font-size: 0.85em; font-weight: 700; color: #e0f2fe; }',
+            '.ny-more-wrap { margin-top: 1.2em; display: flex; justify-content: flex-start; }',
             '</style>'
         ].join('\n');
 
@@ -119,12 +96,14 @@
         var lastFocus = null;
 
         var catalog = FALLBACK_CATALOG;
+        var discoverMovies = [];
+        var discoverPage = 1;
+        var discoverLoading = false;
         var activeVibe = 'all';
         var activeSeries = null;
 
-        // Очередь подгрузки постеров (по 2 одновременно, чтобы не вешать сеть и UI)
-        var posterQueue = [];
-        var activePosterLoads = 0;
+        var tmdbQueue = [];
+        var activeLoads = 0;
 
         function loadCatalog(done) {
             var cached = Lampa.Storage.get(CACHE_KEY, '');
@@ -170,35 +149,56 @@
             }, onError || function () {});
         }
 
-        function pumpPosterQueue() {
+        function fetchDiscoverChristmas(page, done) {
+            if (discoverLoading) return;
+            discoverLoading = true;
+            var lang = Lampa.Storage.field('language') || 'ru';
+            // 207317 = christmas, 65 = holiday, 1991 = santa claus
+            var url = Lampa.TMDB.api('discover/movie?api_key=' + Lampa.TMDB.key() + '&language=' + lang + '&with_keywords=207317|65&sort_by=popularity.desc&page=' + page);
+            network.silent(url, function (json) {
+                discoverLoading = false;
+                if (!inited) return;
+                var results = (json && Array.isArray(json.results)) ? json.results : [];
+                results.forEach(function (item) {
+                    if (!item || !item.id || !item.poster_path) return;
+                    item.source = 'tmdb';
+                    saveTmdbCache('movie_' + item.id, item);
+                    discoverMovies.push(item);
+                });
+                if (done) done();
+            }, function () {
+                discoverLoading = false;
+                if (done) done();
+            });
+        }
+
+        function pumpQueue() {
             if (!inited) return;
-            while (activePosterLoads < 2 && posterQueue.length > 0) {
-                var job = posterQueue.shift();
+            while (activeLoads < 3 && tmdbQueue.length > 0) {
+                var job = tmdbQueue.shift();
                 (function (item) {
-                    activePosterLoads++;
-                    fetchTmdbCard('movie', item.id, function (tmdbData) {
-                        activePosterLoads--;
-                        if (inited && tmdbData && tmdbData.poster_path && item.img && item.img.length) {
-                            item.img.attr('src', Lampa.TMDB.image('t/p/w300' + tmdbData.poster_path));
-                        }
-                        pumpPosterQueue();
+                    activeLoads++;
+                    fetchTmdbCard(item.method, item.id, function (tmdbData) {
+                        activeLoads--;
+                        if (inited && tmdbData) item.onData(tmdbData);
+                        pumpQueue();
                     }, function () {
-                        activePosterLoads--;
-                        pumpPosterQueue();
+                        activeLoads--;
+                        pumpQueue();
                     });
                 })(job);
             }
         }
 
-        function enqueuePoster(id, imgEl) {
+        function enqueueTmdb(method, id, onData) {
             var cache = getTmdbCache();
-            var cached = cache['movie_' + id];
-            if (cached && cached.poster_path) {
-                imgEl.attr('src', Lampa.TMDB.image('t/p/w300' + cached.poster_path));
+            var cached = cache[method + '_' + id];
+            if (cached) {
+                onData(cached);
                 return;
             }
-            posterQueue.push({ id: id, img: imgEl });
-            pumpPosterQueue();
+            tmdbQueue.push({ method: method, id: id, onData: onData });
+            pumpQueue();
         }
 
         function findOnlineComponent() {
@@ -234,7 +234,6 @@
                 return;
             }
 
-            // Fallback: открываем карточку и автоматически жмём кнопку «Смотреть»
             var waitingAutoPlay = true;
             function onFullComplete(e) {
                 if (!waitingAutoPlay) return;
@@ -305,13 +304,15 @@
             });
         }
 
-        function openMovie(mv) {
-            fetchTmdbCard('movie', mv.tmdb_id, function (card) {
+        function openMovie(mvOrCard) {
+            var id = mvOrCard.tmdb_id || mvOrCard.id;
+            var title = mvOrCard.title || mvOrCard.name || '';
+            fetchTmdbCard('movie', id, function (card) {
                 if (!inited || !card) return;
                 card.source = 'tmdb';
 
                 Lampa.Select.show({
-                    title: mv.title,
+                    title: card.title || title,
                     items: [
                         { title: '▶ Быстрый просмотр', action: 'quick' },
                         { title: '📄 Открыть карточку фильма', action: 'card' }
@@ -333,28 +334,59 @@
             var pool = [];
             catalog.episodes.forEach(function (e) { pool.push({ kind: 'episode', data: e }); });
             catalog.movies.forEach(function (m) { pool.push({ kind: 'movie', data: m }); });
+            discoverMovies.forEach(function (m) { pool.push({ kind: 'movie', data: m }); });
             if (!pool.length) return;
             var pick = pool[Math.floor(Math.random() * pool.length)];
             if (pick.kind === 'episode') openEpisode(pick.data);
             else openMovie(pick.data);
         }
 
-        function bindCardFocus(el) {
+        function bindFocus(el) {
             el.on('hover:focus', function () {
                 lastFocus = el[0];
                 scroll.update(el, true);
             });
         }
 
+        function applyTmdbToCard(cardEl, tmdbData, fallbackTitle, fallbackYear) {
+            if (!tmdbData) return;
+            cardEl[0].card_data = tmdbData;
+            var imgPath = tmdbData.poster_path || tmdbData.backdrop_path;
+            if (imgPath) {
+                cardEl.find('.card__img').attr('src', Lampa.TMDB.image('t/p/w300' + imgPath));
+            }
+            if (!fallbackTitle && (tmdbData.title || tmdbData.name)) {
+                cardEl.find('.card__title').text(tmdbData.title || tmdbData.name);
+            }
+            var dateStr = tmdbData.release_date || tmdbData.first_air_date || '';
+            if (!fallbackYear && dateStr) {
+                cardEl.find('.card__age').text(dateStr.slice(0, 4));
+            }
+        }
+
+        function createNativeCard(opts) {
+            var card = $(
+                '<div class="card selector layer--visible layer--render">' +
+                    '<div class="card__view">' +
+                        '<img src="./img/img_load.svg" class="card__img" alt="">' +
+                        (opts.badge ? '<div class="ny-ep-badge">' + opts.badge + '</div>' : '') +
+                    '</div>' +
+                    '<div class="card__title">' + (opts.title || '') + '</div>' +
+                    '<div class="card__age">' + (opts.subtitle || '') + '</div>' +
+                '</div>'
+            );
+            return card;
+        }
+
         function renderContent() {
-            posterQueue = [];
+            tmdbQueue = [];
             html.empty();
 
             var head = $(
                 '<div class="ny-head">' +
                     '<div>' +
                         '<div class="ny-head__title">Новогоднее настроение</div>' +
-                        '<div class="ny-head__sub">Новогодние фильмы и точные серии мультсериалов</div>' +
+                        '<div class="ny-head__sub">Новогодние серии мультсериалов (DTF), классика и подборка TMDB</div>' +
                     '</div>' +
                     '<div class="ny-actions"></div>' +
                 '</div>'
@@ -362,7 +394,7 @@
 
             var randomBtn = $('<div class="ny-btn selector">🎲 Мне повезёт</div>');
             randomBtn.on('hover:enter', pickRandom);
-            bindCardFocus(randomBtn);
+            bindFocus(randomBtn);
             head.find('.ny-actions').append(randomBtn);
             html.append(head);
 
@@ -376,45 +408,19 @@
                     Lampa.Controller.collectionSet(scroll.render(true));
                     Lampa.Controller.collectionFocus(false, scroll.render(true));
                 });
-                bindCardFocus(btn);
+                bindFocus(btn);
                 filters.append(btn);
             });
             html.append(filters);
 
-            var filteredEps = catalog.episodes.filter(function (ep) {
-                var okVibe = activeVibe === 'all' || ep.vibe === activeVibe;
-                var okSeries = !activeSeries || ep.series === activeSeries;
-                return okVibe && okSeries;
-            });
-
-            var epSection = $('<div class="ny-section"><div class="ny-section__title">🎄 Новогодние серии мультсериалов</div><div class="ny-grid-episodes"></div></div>');
-            var epGrid = epSection.find('.ny-grid-episodes');
-
-            filteredEps.forEach(function (ep) {
-                var code = 'S' + pad(ep.season) + 'E' + pad(ep.episode);
-                var card = $(
-                    '<div class="ny-frost-card ny-ep-card selector">' +
-                        '<div class="ny-ep-top">' +
-                            '<span class="ny-ep-code">❄ ' + code + '</span>' +
-                            '<span class="ny-ep-dur">' + (ep.duration || '') + '</span>' +
-                        '</div>' +
-                        '<div class="ny-ep-series">' + ep.series + '</div>' +
-                        '<div class="ny-ep-title">' + ep.title + '</div>' +
-                    '</div>'
-                );
-                card.on('hover:enter', function () { openEpisode(ep); });
-                bindCardFocus(card);
-                epGrid.append(card);
-            });
-            html.append(epSection);
-
+            // 1. Серии мультсериалов
             var seriesCounts = {};
             catalog.episodes.forEach(function (ep) {
                 seriesCounts[ep.series] = (seriesCounts[ep.series] || 0) + 1;
             });
 
-            var chipsSection = $('<div class="ny-section"><div class="ny-section__title">📺 По мультсериалам</div><div class="ny-chips"></div></div>');
-            var chipsWrap = chipsSection.find('.ny-chips');
+            var epSection = $('<div class="ny-section"><div class="ny-section__title">🎄 Новогодние серии мультсериалов</div><div class="ny-chips"></div><div class="ny-cards-grid ny-ep-grid"></div></div>');
+            var chipsWrap = epSection.find('.ny-chips');
             Object.keys(seriesCounts).forEach(function (name) {
                 var active = activeSeries === name;
                 var chip = $('<div class="ny-btn selector' + (active ? ' ny-btn--active' : '') + '">' + name + ' (' + seriesCounts[name] + ')</div>');
@@ -424,34 +430,81 @@
                     Lampa.Controller.collectionSet(scroll.render(true));
                     Lampa.Controller.collectionFocus(false, scroll.render(true));
                 });
-                bindCardFocus(chip);
+                bindFocus(chip);
                 chipsWrap.append(chip);
             });
-            html.append(chipsSection);
 
+            var filteredEps = catalog.episodes.filter(function (ep) {
+                var okVibe = activeVibe === 'all' || ep.vibe === activeVibe;
+                var okSeries = !activeSeries || ep.series === activeSeries;
+                return okVibe && okSeries;
+            });
+
+            var epGrid = epSection.find('.ny-ep-grid');
+            filteredEps.forEach(function (ep) {
+                var code = 'S' + pad(ep.season) + 'E' + pad(ep.episode);
+                var card = createNativeCard({
+                    badge: '❄ ' + code,
+                    title: ep.title,
+                    subtitle: ep.series + (ep.duration ? ' · ' + ep.duration : '')
+                });
+                enqueueTmdb('tv', ep.tmdb_id, function (tmdbData) {
+                    applyTmdbToCard(card, tmdbData, ep.title, ep.series);
+                });
+                card.on('hover:enter', function () { openEpisode(ep); });
+                bindFocus(card);
+                epGrid.append(card);
+            });
+            html.append(epSection);
+
+            // 2. Курируемая классика из catalog_newyear.json
             var filteredMovies = catalog.movies.filter(function (m) {
                 return activeVibe === 'all' || m.vibe === activeVibe;
             });
 
-            var mvSection = $('<div class="ny-section"><div class="ny-section__title">🎬 Новогодние фильмы и полнометражки</div><div class="ny-grid-movies"></div></div>');
-            var mvGrid = mvSection.find('.ny-grid-movies');
-
+            var mvSection = $('<div class="ny-section"><div class="ny-section__title">🥂 Новогодняя классика и хиты</div><div class="ny-cards-grid ny-mv-grid"></div></div>');
+            var mvGrid = mvSection.find('.ny-mv-grid');
             filteredMovies.forEach(function (mv) {
-                var card = $(
-                    '<div class="ny-frost-card ny-mv-card selector">' +
-                        '<div class="ny-mv-poster"><img src="./img/img_load.svg" alt=""></div>' +
-                        '<div class="ny-mv-title">' + mv.title + '</div>' +
-                        '<div class="ny-mv-meta">' + (mv.kind || 'Фильм') + ' · ' + (mv.year || '') + '</div>' +
-                    '</div>'
-                );
-
-                enqueuePoster(mv.tmdb_id, card.find('img'));
-
+                var card = createNativeCard({
+                    title: mv.title,
+                    subtitle: (mv.kind || 'Фильм') + ' · ' + (mv.year || '')
+                });
+                enqueueTmdb('movie', mv.tmdb_id, function (tmdbData) {
+                    applyTmdbToCard(card, tmdbData, mv.title, mv.year);
+                });
                 card.on('hover:enter', function () { openMovie(mv); });
-                bindCardFocus(card);
+                bindFocus(card);
                 mvGrid.append(card);
             });
             html.append(mvSection);
+
+            // 3. Динамическая подборка из TMDB Discover
+            var discSection = $('<div class="ny-section"><div class="ny-section__title">✨ Ещё новогоднее и рождественское из TMDB</div><div class="ny-cards-grid ny-disc-grid"></div><div class="ny-more-wrap"></div></div>');
+            var discGrid = discSection.find('.ny-disc-grid');
+
+            discoverMovies.forEach(function (m) {
+                var yr = (m.release_date || '').slice(0, 4);
+                var card = createNativeCard({
+                    title: m.title || m.original_title,
+                    subtitle: yr
+                });
+                applyTmdbToCard(card, m, m.title, yr);
+                card.on('hover:enter', function () { openMovie(m); });
+                bindFocus(card);
+                discGrid.append(card);
+            });
+
+            var moreBtn = $('<div class="ny-btn selector">Загрузить ещё из TMDB</div>');
+            moreBtn.on('hover:enter', function () {
+                discoverPage++;
+                fetchDiscoverChristmas(discoverPage, function () {
+                    renderContent();
+                    Lampa.Controller.collectionSet(scroll.render(true));
+                });
+            });
+            bindFocus(moreBtn);
+            discSection.find('.ny-more-wrap').append(moreBtn);
+            html.append(discSection);
         }
 
         this.create = function () {
@@ -462,9 +515,12 @@
 
             loadCatalog(function () {
                 if (!inited) return;
-                renderContent();
-                this.activity.loader(false);
-                this.activity.toggle();
+                fetchDiscoverChristmas(1, function () {
+                    if (!inited) return;
+                    renderContent();
+                    this.activity.loader(false);
+                    this.activity.toggle();
+                }.bind(this));
             }.bind(this));
 
             return this.render();
@@ -504,7 +560,7 @@
         this.render = function () { return scroll.render(); };
         this.destroy = function () {
             inited = false;
-            posterQueue = [];
+            tmdbQueue = [];
             network.clear();
             scroll.destroy();
             html.remove();
@@ -516,7 +572,7 @@
 
         var manifest = {
             type: 'video',
-            version: '1.1.0',
+            version: '2.0.0',
             name: 'Новый год',
             description: 'Новогодние фильмы и серии мультсериалов',
             component: 'newyear_main'
