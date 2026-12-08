@@ -31,11 +31,11 @@
     };
 
     var DISCOVER_ROWS = [
-        { id: 'popular', title: '🔥 Популярное новогоднее (TMDB)', genres: '' },
-        { id: 'comedy', title: '😂 Новогодние комедии', genres: '35' },
-        { id: 'animation', title: '🧸 Новогодние мультфильмы и семейное', genres: '16|10751' },
-        { id: 'romance', title: '❄️ Романтика и уют под пледом', genres: '10749' },
-        { id: 'action', title: '💥 Боевики и триллеры под Рождество', genres: '28|53|27' }
+        { id: 'candles', title: '🕯️ Зажигаем свечи и берём плед', query: 'with_keywords=207317|1442|10794&with_genres=10749,18&vote_count.gte=100&sort_by=vote_average.desc' },
+        { id: 'chips', title: '🍿 Открываем чипсы', query: 'with_keywords=207317|65|1442&with_genres=35&vote_count.gte=100&sort_by=popularity.desc' },
+        { id: 'magic', title: '❄️ Заснеженная сказка и магия', query: 'with_keywords=1442|10794|263324&with_genres=14,12,16&vote_count.gte=150&sort_by=popularity.desc' },
+        { id: 'blizzard', title: '🌪️ Когда за окном метель', query: 'with_keywords=1442|10794|232555&with_genres=28,53,27&vote_count.gte=200&sort_by=vote_count.desc' },
+        { id: 'top', title: '🥂 Зимний топ с высоким рейтингом', query: 'with_keywords=207317|1442&vote_average.gte=7.0&vote_count.gte=300&sort_by=vote_average.desc' }
     ];
 
     var memTmdbCache = null;
@@ -455,6 +455,7 @@
         var lastFocus = null;
 
         var catalog = FALLBACK_CATALOG;
+        var usedMovieIds = {};
         var discoverState = {};
         DISCOVER_ROWS.forEach(function (r) {
             discoverState[r.id] = { items: [], page: 0, loading: false };
@@ -515,20 +516,17 @@
             }
             st.loading = true;
             var lang = Lampa.Storage.field('language') || 'ru';
-            var genreParam = rowDef.genres ? ('&with_genres=' + encodeURIComponent(rowDef.genres)) : '';
-            var url = Lampa.TMDB.api('discover/movie?api_key=' + Lampa.TMDB.key() + '&language=' + lang + '&with_keywords=207317|65' + genreParam + '&sort_by=popularity.desc&page=' + page);
+            var url = Lampa.TMDB.api('discover/movie?api_key=' + Lampa.TMDB.key() + '&language=' + lang + '&' + rowDef.query + '&page=' + page);
             network.silent(url, function (json) {
                 st.loading = false;
                 if (!inited) return;
                 st.page = page;
-                var seenIds = {};
-                st.items.forEach(function (m) { seenIds[m.id] = true; });
 
                 var results = (json && Array.isArray(json.results)) ? json.results : [];
                 results.forEach(function (item) {
                     if (!item || !item.id || !item.poster_path) return;
-                    if (seenIds[item.id]) return;
-                    seenIds[item.id] = true;
+                    if (usedMovieIds[item.id]) return;
+                    usedMovieIds[item.id] = true;
                     item.source = 'tmdb';
                     saveTmdbCache('movie_' + item.id, item);
                     st.items.push(item);
@@ -541,13 +539,21 @@
         }
 
         function fetchAllDiscoverRows(done) {
-            var left = DISCOVER_ROWS.length;
-            DISCOVER_ROWS.forEach(function (rowDef) {
-                fetchDiscoverRow(rowDef, 1, function () {
-                    left--;
-                    if (left <= 0 && done) done();
-                });
+            usedMovieIds = {};
+            catalog.movies.forEach(function (m) {
+                if (m && m.tmdb_id) usedMovieIds[m.tmdb_id] = true;
             });
+            var idx = 0;
+            function next() {
+                if (!inited) return;
+                if (idx >= DISCOVER_ROWS.length) {
+                    if (done) done();
+                    return;
+                }
+                var rowDef = DISCOVER_ROWS[idx++];
+                fetchDiscoverRow(rowDef, 1, next);
+            }
+            next();
         }
 
         function pumpQueue() {
