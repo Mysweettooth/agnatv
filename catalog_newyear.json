@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "updated": "2026-12-08",
   "episodes": [
     {
@@ -565,14 +565,6 @@
       "vibe": "cozy"
     },
     {
-      "tmdb_id": 2362,
-      "series": "Джетсоны",
-      "season": 2,
-      "episode": 41,
-      "title": "Рождественский гимн Джетсонов",
-      "vibe": "cozy"
-    },
-    {
       "tmdb_id": 2098,
       "series": "Бэтмен",
       "season": 1,
@@ -594,14 +586,6 @@
       "season": 1,
       "episode": 4,
       "title": "Рождественский переполох",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 3320,
-      "series": "Мыши-рокеры с Марса",
-      "season": 1,
-      "episode": 12,
-      "title": "Зона отдыха",
       "vibe": "cozy"
     },
     {
@@ -653,83 +637,11 @@
       "vibe": "cozy"
     },
     {
-      "tmdb_id": 14540,
-      "series": "Тик-герой",
-      "season": 2,
-      "episode": 10,
-      "title": "Тик любит Санту",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 4574,
-      "series": "Люди Икс",
-      "season": 4,
-      "episode": 12,
-      "title": "Рождество с Морлоками",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 668,
-      "series": "Люди Икс: Эволюция",
-      "season": 2,
-      "episode": 9,
-      "title": "На крыльях ангела",
-      "vibe": "cozy"
-    },
-    {
       "tmdb_id": 2198,
       "series": "101 далматинец",
       "season": 1,
       "episode": 11,
       "title": "Рождественская ночь Стервеллы",
-      "vibe": "family"
-    },
-    {
-      "tmdb_id": 6616,
-      "series": "Чокнутый",
-      "season": 1,
-      "episode": 59,
-      "title": "Чудо на 34-м участке",
-      "vibe": "family"
-    },
-    {
-      "tmdb_id": 3319,
-      "series": "Чёрный Плащ",
-      "season": 1,
-      "episode": 41,
-      "title": "Этот дивный листок календаря",
-      "vibe": "family"
-    },
-    {
-      "tmdb_id": 72350,
-      "series": "Утиные истории",
-      "season": 2,
-      "episode": 6,
-      "title": "Минувшее рождество!",
-      "vibe": "family"
-    },
-    {
-      "tmdb_id": 72350,
-      "series": "Утиные истории",
-      "season": 3,
-      "episode": 19,
-      "title": "Как Санта украл Рождество",
-      "vibe": "family"
-    },
-    {
-      "tmdb_id": 2467,
-      "series": "Мышиный дом",
-      "season": 4,
-      "episode": 2,
-      "title": "Рождественский лист Кларабелль",
-      "vibe": "family"
-    },
-    {
-      "tmdb_id": 2467,
-      "series": "Мышиный дом",
-      "season": 4,
-      "episode": 8,
-      "title": "Рождественский скачок Пита",
       "vibe": "family"
     },
     {
@@ -741,51 +653,11 @@
       "vibe": "family"
     },
     {
-      "tmdb_id": 2720,
-      "series": "Чудеса на виражах",
-      "season": 1,
-      "episode": 43,
-      "title": "С рождеством, Молли!",
-      "vibe": "family"
-    },
-    {
       "tmdb_id": 4429,
       "series": "Тимон и Пумба",
       "season": 5,
       "episode": 28,
       "title": "Не будь эгоистом",
-      "vibe": "family"
-    },
-    {
-      "tmdb_id": 1767,
-      "series": "Bobby's World",
-      "season": 6,
-      "episode": 5,
-      "title": "Чудо на 34-й улице и Сельском Шоссе 1",
-      "vibe": "family"
-    },
-    {
-      "tmdb_id": 3370,
-      "series": "Eek! The Cat",
-      "season": 2,
-      "episode": 14,
-      "title": "It’s a Very Merry Eek’s-mas",
-      "vibe": "family"
-    },
-    {
-      "tmdb_id": 4251,
-      "series": "Жизнь с Луи",
-      "season": 1,
-      "episode": 0,
-      "title": "Жизнь с Луи: Рождественский сюрприз для миссис Стиллман",
-      "vibe": "family"
-    },
-    {
-      "tmdb_id": 4251,
-      "series": "Жизнь с Луи",
-      "season": 3,
-      "episode": 10,
-      "title": "Семейной фото",
       "vibe": "family"
     },
     {
@@ -805,22 +677,6 @@
       "vibe": "family"
     },
     {
-      "tmdb_id": 69758,
-      "series": "Вуншпунш",
-      "season": 1,
-      "episode": 3,
-      "title": "Ужасное Рождество",
-      "vibe": "family"
-    },
-    {
-      "tmdb_id": 69758,
-      "series": "Вуншпунш",
-      "season": 2,
-      "episode": 22,
-      "title": "Неуправляемые",
-      "vibe": "family"
-    },
-    {
       "tmdb_id": 2429,
       "series": "ААА!!! Настоящие монстры",
       "season": 1,
@@ -834,14 +690,6 @@
       "season": 2,
       "episode": 6,
       "title": "Рождество для Джимми",
-      "vibe": "family"
-    },
-    {
-      "tmdb_id": 130,
-      "series": "Детки подросли",
-      "season": 2,
-      "episode": 9,
-      "title": "Финстер, который украл рождество",
       "vibe": "family"
     },
     {
@@ -949,62 +797,6 @@
       "vibe": "company"
     },
     {
-      "tmdb_id": 2418,
-      "series": "Братья Вентура",
-      "season": 1,
-      "episode": 14,
-      "title": "Очень вентурное рождество",
-      "vibe": "company"
-    },
-    {
-      "tmdb_id": 6592,
-      "series": "Червяк Джим",
-      "season": 2,
-      "episode": 10,
-      "title": "По ком звонит колокол",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 14613,
-      "series": "Супершоу супер братьев Марио",
-      "season": 1,
-      "episode": 36,
-      "title": "(первый сюжет) — Koopa Klaus",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 26732,
-      "series": "Super Mario World",
-      "season": 1,
-      "episode": 6,
-      "title": "Ночь перед пещерным Рождеством",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 2831,
-      "series": "Эйс Вентура",
-      "season": 1,
-      "episode": 1,
-      "title": "Охотник за Северными Оленями",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 4745,
-      "series": "Нaзад в будущее",
-      "season": 1,
-      "episode": 10,
-      "title": "Рождество в духе Диккенса",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 7972,
-      "series": "Dumb and Dumber",
-      "season": 1,
-      "episode": 8,
-      "title": "Санта-дурачок",
-      "vibe": "cozy"
-    },
-    {
       "tmdb_id": 240,
       "series": "Приключения Джеки Чана",
       "season": 3,
@@ -1013,43 +805,11 @@
       "vibe": "cozy"
     },
     {
-      "tmdb_id": 9957,
-      "series": "Маска: мультсериал",
-      "season": 1,
-      "episode": 15,
-      "title": "Маска Санты",
-      "vibe": "cozy"
-    },
-    {
       "tmdb_id": 1153,
       "series": "Люди в чёрном: Мультсериал",
       "season": 2,
       "episode": 10,
       "title": "Синдром черного Рождества",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 46788,
-      "series": "Creature Comforts",
-      "season": 1,
-      "episode": 13,
-      "title": "Счастливого Рождества",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 46788,
-      "series": "Creature Comforts",
-      "season": 2,
-      "episode": 9,
-      "title": "Всех с Рождеством!",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 3902,
-      "series": "Барашек Шон",
-      "season": 2,
-      "episode": 40,
-      "title": "Мы желаем Еве счастливого Рождества",
       "vibe": "cozy"
     },
     {
@@ -1069,22 +829,6 @@
       "vibe": "cozy"
     },
     {
-      "tmdb_id": 37606,
-      "series": "Удивительный мир Гамбола",
-      "season": 2,
-      "episode": 15,
-      "title": "Рождество",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 4999,
-      "series": "Bob and Margaret",
-      "season": 4,
-      "episode": 13,
-      "title": "Очень рыбное рождество",
-      "vibe": "cozy"
-    },
-    {
       "tmdb_id": 61222,
       "series": "Конь БоДжек",
       "season": 1,
@@ -1093,75 +837,11 @@
       "vibe": "cozy"
     },
     {
-      "tmdb_id": 4229,
-      "series": "Лаборатория Декстера",
-      "season": 2,
-      "episode": 37,
-      "title": "Декстер против Санты",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 7248,
-      "series": "Волшебный Школьный Автобус",
-      "season": 3,
-      "episode": 13,
-      "title": "Особенный праздник",
-      "vibe": "cozy"
-    },
-    {
       "tmdb_id": 2228,
       "series": "Пинки и Брейн",
       "season": 1,
       "episode": 8,
       "title": "Рождество Пинки и Брейна",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 5687,
-      "series": "Смурфики",
-      "season": 3,
-      "episode": 25,
-      "title": "Первое Рождество малыша",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 10126,
-      "series": "Тасманский дьявол",
-      "season": 1,
-      "episode": 46,
-      "title": "Не время для Рождества",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 504,
-      "series": "Шоу Рена и Стимпи",
-      "season": 2,
-      "episode": 7,
-      "title": "Сын Стимпи",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 504,
-      "series": "Шоу Рена и Стимпи",
-      "season": 5,
-      "episode": 10,
-      "title": "Самокат для Яксмаса",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 1830,
-      "series": "Приключения мультяшек",
-      "season": 3,
-      "episode": 20,
-      "title": "Рождественский выпуск",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 10548,
-      "series": "Трансформеры",
-      "season": 3,
-      "episode": 8,
-      "title": "Человеческая ошибка",
       "vibe": "cozy"
     },
     {
@@ -1181,35 +861,11 @@
       "vibe": "cozy"
     },
     {
-      "tmdb_id": 82,
-      "series": "Озорные анимашки",
-      "season": 1,
-      "episode": 49,
-      "title": ", S1E50 (первый, второй и третий сюжеты), S4E2 (третий сюжет), S5E8 (первый сюжет) (1993-1998)",
-      "vibe": "cozy"
-    },
-    {
       "tmdb_id": 676,
       "series": "Том и Джерри: Сказки",
       "season": 1,
       "episode": 8,
       "title": "(первый сюжет) — Ho Ho Horrors",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 9980,
-      "series": "Вуди Вудпеккер",
-      "season": 1,
-      "episode": 26,
-      "title": "A Very Woody Christmas / It’s a Chilly Christmas After All / Yule Get Yours",
-      "vibe": "cozy"
-    },
-    {
-      "tmdb_id": 9980,
-      "series": "Вуди Вудпеккер",
-      "season": 2,
-      "episode": 16,
-      "title": "Двенадцать обманов под Рождество",
       "vibe": "cozy"
     }
   ],
@@ -1304,6 +960,132 @@
       "year": 1993,
       "vibe": "cozy",
       "kind": "Мультфильм"
+    },
+    {
+      "tmdb_id": 1573,
+      "title": "Крепкий орешек 2",
+      "year": 1990,
+      "vibe": "action",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 11395,
+      "title": "Санта-Клаус",
+      "year": 1994,
+      "vibe": "cozy",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 527435,
+      "title": "Рождественские Хроники",
+      "year": 2018,
+      "vibe": "cozy",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 549053,
+      "title": "Рождество на двоих",
+      "year": 2019,
+      "vibe": "cozy",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 615665,
+      "title": "Пара на праздники",
+      "year": 2020,
+      "vibe": "company",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 12193,
+      "title": "Четыре рождества",
+      "year": 2008,
+      "vibe": "company",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 15566,
+      "title": "Пережить Рождество",
+      "year": 2004,
+      "vibe": "company",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 384682,
+      "title": "Новогодний корпоратив",
+      "year": 2016,
+      "vibe": "company",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 51052,
+      "title": "Секретная Служба Санта-Клауса",
+      "year": 2011,
+      "vibe": "cozy",
+      "kind": "Мультфильм"
+    },
+    {
+      "tmdb_id": 81188,
+      "title": "Хранители Снов",
+      "year": 2012,
+      "vibe": "cozy",
+      "kind": "Мультфильм"
+    },
+    {
+      "tmdb_id": 109445,
+      "title": "Холодное сердце",
+      "year": 2013,
+      "vibe": "cozy",
+      "kind": "Мультфильм"
+    },
+    {
+      "tmdb_id": 287903,
+      "title": "Крампус",
+      "year": 2015,
+      "vibe": "action",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 899112,
+      "title": "Жестокая Ночь",
+      "year": 2022,
+      "vibe": "action",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 632856,
+      "title": "В духе Рождества",
+      "year": 2022,
+      "vibe": "company",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 9043,
+      "title": "Привет семье!",
+      "year": 2005,
+      "vibe": "cozy",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 9647,
+      "title": "Новая рождественская сказка",
+      "year": 1988,
+      "vibe": "company",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 927,
+      "title": "Гремлины",
+      "year": 1984,
+      "vibe": "action",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 9279,
+      "title": "Подарок на Рождество",
+      "year": 1996,
+      "vibe": "company",
+      "kind": "Фильм"
     }
   ]
 }
