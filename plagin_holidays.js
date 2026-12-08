@@ -93,13 +93,15 @@
             '.ny-hero-card__title { font-size: 1.25em; font-weight: 700; line-height: 1.2; color: #fff; }',
             '.ny-hero-card__meta { font-size: 0.86em; opacity: 0.82; margin-top: 0.25em; }',
 
-            /* Карточки остальных мультов и фильмов */
-            '.ny-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5em, 1fr)); gap: 1.1em; }',
-            '.ny-cards-grid .card { width: 100% !important; margin: 0 !important; }',
-            '.ny-cards-grid .card__view { border: 1px solid rgba(186, 230, 253, 0.26); }',
-            '.ny-cards-grid .card.focus .card__view, .ny-cards-grid .card:hover .card__view { border-color: #bae6fd; }',
+            /* Горизонтальные ленты как на главной Lampa */
+            '.ny-hrow { display: flex; flex-direction: row; gap: 1.1em; overflow-x: auto; overflow-y: hidden; padding: 0.25em 0.2em 0.7em; scrollbar-width: none; }',
+            '.ny-hrow::-webkit-scrollbar { display: none; }',
+            '.ny-hrow .card { flex: 0 0 18.5em !important; width: 18.5em !important; margin: 0 !important; }',
+            '.ny-hrow .card__view { border: 1px solid rgba(186, 230, 253, 0.26); }',
+            '.ny-hrow .card.focus .card__view, .ny-hrow .card:hover .card__view { border-color: #bae6fd; }',
             '.ny-series-count { position: absolute; right: 0.5em; bottom: 0.5em; z-index: 3; padding: 0.2em 0.55em; border-radius: 0.35em; background: rgba(15,23,42,0.86); border: 1px solid rgba(186,230,253,0.45); font-size: 0.82em; font-weight: 600; color: #e0f2fe; }',
-            '.ny-more-wrap { margin-top: 1.1em; display: flex; flex-wrap: wrap; gap: 0.7em; }',
+            '.ny-more-btn { padding: 0.3em 0.8em; border-radius: 1em; background: rgba(255,255,255,0.08); font-size: 0.88em; opacity: 0.85; cursor: pointer; }',
+            '.ny-more-btn.focus, .ny-more-btn:hover { opacity: 1; background: rgba(186,230,253,0.24); }',
 
             /* Отдельная страница сериала: шапка + список серий с превью и описанием */
             '.ny-series-hero { display: flex; flex-wrap: wrap; gap: 1.4em; align-items: center; padding: 1.2em 1.4em; border-radius: 0.9em; background: rgba(255,255,255,0.04); border: 1px solid rgba(186,230,253,0.2); margin-bottom: 1.6em; }',
@@ -230,6 +232,12 @@
             el.on('hover:focus', function () {
                 lastFocus = el[0];
                 scroll.update(el, true);
+                try {
+                    var row = el.closest('.ny-hrow')[0];
+                    if (row && el[0].scrollIntoView) {
+                        el[0].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    }
+                } catch (e) {}
             });
         }
 
@@ -632,6 +640,12 @@
             el.on('hover:focus', function () {
                 lastFocus = el[0];
                 scroll.update(el, true);
+                try {
+                    var row = el.closest('.ny-hrow')[0];
+                    if (row && el[0].scrollIntoView) {
+                        el[0].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    }
+                } catch (e) {}
             });
         }
 
@@ -773,7 +787,7 @@
                 var otherSection = $(
                     '<div class="ny-section">' +
                         '<div class="ny-section__head"><div class="ny-section__title">📺 Другие мультсериалы с новогодними сериями</div></div>' +
-                        '<div class="ny-cards-grid ny-other-series-grid"></div>' +
+                        '<div class="ny-hrow ny-other-series-grid"></div>' +
                     '</div>'
                 );
 
@@ -810,7 +824,7 @@
             }
 
             if (filteredMovies.length) {
-                var mvSection = $('<div class="ny-section"><div class="ny-section__head"><div class="ny-section__title">' + (activeTab === 'popular' ? '🔥 Популярные новогодние фильмы' : '🥂 Новогодние фильмы и полнометражки') + '</div></div><div class="ny-cards-grid ny-mv-grid"></div></div>');
+                var mvSection = $('<div class="ny-section"><div class="ny-section__head"><div class="ny-section__title">' + (activeTab === 'popular' ? '🔥 Популярные новогодние фильмы' : '🥂 Новогодние фильмы и полнометражки') + '</div></div><div class="ny-hrow ny-mv-grid"></div></div>');
                 var mvGrid = mvSection.find('.ny-mv-grid');
                 filteredMovies.forEach(function (mv) {
                     var card = createNativeCard({
@@ -828,7 +842,15 @@
             }
 
             // Живая подборка TMDB Discover
-            var discSection = $('<div class="ny-section"><div class="ny-section__head"><div class="ny-section__title">✨ Популярное новогоднее из TMDB</div></div><div class="ny-cards-grid ny-disc-grid"></div><div class="ny-more-wrap"></div></div>');
+            var discSection = $(
+                '<div class="ny-section">' +
+                    '<div class="ny-section__head">' +
+                        '<div class="ny-section__title">✨ Популярное новогоднее из TMDB</div>' +
+                        '<div class="ny-more-btn selector">Ещё</div>' +
+                    '</div>' +
+                    '<div class="ny-hrow ny-disc-grid"></div>' +
+                '</div>'
+            );
             var discGrid = discSection.find('.ny-disc-grid');
 
             var sortedDiscover = activeTab === 'popular'
@@ -847,7 +869,7 @@
                 discGrid.append(card);
             });
 
-            var moreBtn = $('<div class="ny-btn selector">Загрузить ещё из TMDB</div>');
+            var moreBtn = discSection.find('.ny-more-btn');
             moreBtn.on('hover:enter', function () {
                 discoverPage++;
                 fetchDiscoverChristmas(discoverPage, function () {
@@ -856,7 +878,6 @@
                 });
             });
             bindFocus(moreBtn);
-            discSection.find('.ny-more-wrap').append(moreBtn);
             html.append(discSection);
         }
 
