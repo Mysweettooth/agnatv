@@ -5,7 +5,7 @@
     window.plugin_newyear_ready = true;
 
     var CATALOG_URL = 'https://raw.githubusercontent.com/Mysweettooth/askytv/refs/heads/main/catalog_newyear.json';
-    var CACHE_KEY = 'newyear_catalog_cache_v4';
+    var CACHE_KEY = 'newyear_catalog_cache_v5';
     var TMDB_CACHE_KEY = 'newyear_tmdb_cache_v2';
 
     var FALLBACK_CATALOG = {
@@ -500,16 +500,26 @@
         }
 
         function fetchDiscoverChristmas(page, done) {
-            if (discoverLoading) return;
+            if (discoverLoading) {
+                if (done) done();
+                return;
+            }
             discoverLoading = true;
             var lang = Lampa.Storage.field('language') || 'ru';
             var url = Lampa.TMDB.api('discover/movie?api_key=' + Lampa.TMDB.key() + '&language=' + lang + '&with_keywords=207317|65&sort_by=popularity.desc&page=' + page);
             network.silent(url, function (json) {
                 discoverLoading = false;
                 if (!inited) return;
+                var curatedIds = {};
+                catalog.movies.forEach(function (m) { curatedIds[m.tmdb_id] = true; });
+                var seenIds = {};
+                discoverMovies.forEach(function (m) { seenIds[m.id] = true; });
+
                 var results = (json && Array.isArray(json.results)) ? json.results : [];
                 results.forEach(function (item) {
                     if (!item || !item.id || !item.poster_path) return;
+                    if (curatedIds[item.id] || seenIds[item.id]) return;
+                    seenIds[item.id] = true;
                     item.source = 'tmdb';
                     saveTmdbCache('movie_' + item.id, item);
                     discoverMovies.push(item);
@@ -860,9 +870,13 @@
                 if (!inited) return;
                 fetchDiscoverChristmas(1, function () {
                     if (!inited) return;
-                    renderContent();
-                    this.activity.loader(false);
-                    this.activity.toggle();
+                    discoverPage = 2;
+                    fetchDiscoverChristmas(2, function () {
+                        if (!inited) return;
+                        renderContent();
+                        this.activity.loader(false);
+                        this.activity.toggle();
+                    }.bind(this));
                 }.bind(this));
             }.bind(this));
 
