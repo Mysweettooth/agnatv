@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "updated": "2026-12-08",
+  "episodes": [
+    {
+      "tmdb_id": 38472,
+      "series": "Смешарики",
+      "season": 1,
+      "episode": 18,
+      "title": "Операция «Дед Мороз»",
+      "vibe": "family",
+      "duration": "6 мин"
+    },
+    {
+      "tmdb_id": 38472,
+      "series": "Смешарики",
+      "season": 1,
+      "episode": 52,
+      "title": "Куда уходит Старый год?",
+      "vibe": "family",
+      "duration": "6 мин"
+    },
+    {
+      "tmdb_id": 456,
+      "series": "Симпсоны",
+      "season": 1,
+      "episode": 1,
+      "title": "Simpsons Roasting on an Open Fire",
+      "vibe": "cozy",
+      "duration": "23 мин"
+    },
+    {
+      "tmdb_id": 456,
+      "series": "Симпсоны",
+      "season": 7,
+      "episode": 11,
+      "title": "Marge Be Not Proud",
+      "vibe": "cozy",
+      "duration": "22 мин"
+    },
+    {
+      "tmdb_id": 1877,
+      "series": "Финес и Ферб",
+      "season": 2,
+      "episode": 22,
+      "title": "Рождественские каникулы",
+      "vibe": "family",
+      "duration": "44 мин"
+    },
+    {
+      "tmdb_id": 615,
+      "series": "Футурама",
+      "season": 2,
+      "episode": 4,
+      "title": "Xmas Story",
+      "vibe": "company",
+      "duration": "22 мин"
+    },
+    {
+      "tmdb_id": 615,
+      "series": "Футурама",
+      "season": 3,
+      "episode": 3,
+      "title": "A Tale of Two Santas",
+      "vibe": "company",
+      "duration": "22 мин"
+    },
+    {
+      "tmdb_id": 60625,
+      "series": "Рик и Морти",
+      "season": 1,
+      "episode": 3,
+      "title": "Анатомический парк",
+      "vibe": "company",
+      "duration": "22 мин"
+    },
+    {
+      "tmdb_id": 2190,
+      "series": "Южный Парк",
+      "season": 1,
+      "episode": 9,
+      "title": "Мистер Хэнки, рождественская какашка",
+      "vibe": "action",
+      "duration": "22 мин"
+    },
+    {
+      "tmdb_id": 15260,
+      "series": "Время приключений",
+      "season": 3,
+      "episode": 19,
+      "title": "Holly Jolly Secrets (Part 1)",
+      "vibe": "cozy",
+      "duration": "11 мин"
+    }
+  ],
+  "movies": [
+    {
+      "tmdb_id": 25151,
+      "title": "Ирония судьбы, или С лёгким паром!",
+      "year": 1975,
+      "vibe": "company",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 771,
+      "title": "Один дома",
+      "year": 1990,
+      "vibe": "family",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 772,
+      "title": "Один дома 2: Затерянный в Нью-Йорке",
+      "year": 1992,
+      "vibe": "family",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 508965,
+      "title": "Клаус",
+      "year": 2019,
+      "vibe": "family",
+      "kind": "Мультфильм"
+    },
+    {
+      "tmdb_id": 5255,
+      "title": "Полярный экспресс",
+      "year": 2004,
+      "vibe": "family",
+      "kind": "Мультфильм"
+    },
+    {
+      "tmdb_id": 360920,
+      "title": "Гринч",
+      "year": 2018,
+      "vibe": "family",
+      "kind": "Мультфильм"
+    },
+    {
+      "tmdb_id": 562,
+      "title": "Крепкий орешек",
+      "year": 1988,
+      "vibe": "action",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 1581,
+      "title": "Отпуск по обмену",
+      "year": 2006,
+      "vibe": "cozy",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 508,
+      "title": "Реальная любовь",
+      "year": 2003,
+      "vibe": "cozy",
+      "kind": "Фильм"
+    },
+    {
+      "tmdb_id": 64377,
+      "title": "Чародеи",
+      "year": 1982,
+      "vibe": "company",
+      "kind": "Фильм"
+    }
+  ]
+}
