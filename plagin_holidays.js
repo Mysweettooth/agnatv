@@ -140,6 +140,9 @@
             network.timeout(6000);
             network.silent(CATALOG_URL, function (data) {
                 if (!inited) return;
+                if (typeof data === 'string') {
+                    try { data = JSON.parse(data); } catch (e) { data = null; }
+                }
                 if (data && data.episodes && data.movies) {
                     catalog = data;
                     Lampa.Storage.set(CACHE_KEY, data);
@@ -148,7 +151,7 @@
             }, function () {
                 if (!inited) return;
                 done();
-            });
+            }, false, { dataType: 'json' });
         }
 
         function fetchTmdbCard(method, id, onSuccess, onError) {
@@ -232,12 +235,11 @@
             }
 
             // Fallback: открываем карточку и автоматически жмём кнопку «Смотреть»
-            var autoOpened = false;
+            var waitingAutoPlay = true;
             function onFullComplete(e) {
-                if (autoOpened) return;
+                if (!waitingAutoPlay) return;
                 if (e.type === 'complite' && e.object && e.object.id === card.id) {
-                    autoOpened = true;
-                    Lampa.Listener.remove('full', onFullComplete);
+                    waitingAutoPlay = false;
                     setTimeout(function () {
                         try {
                             var render = e.object.activity.render();
@@ -250,7 +252,7 @@
             }
 
             Lampa.Listener.follow('full', onFullComplete);
-            setTimeout(function () { Lampa.Listener.remove('full', onFullComplete); }, 6000);
+            setTimeout(function () { waitingAutoPlay = false; }, 6000);
 
             Lampa.Activity.push({
                 url: '',
@@ -372,6 +374,7 @@
                     activeVibe = v.id;
                     renderContent();
                     Lampa.Controller.collectionSet(scroll.render(true));
+                    Lampa.Controller.collectionFocus(false, scroll.render(true));
                 });
                 bindCardFocus(btn);
                 filters.append(btn);
@@ -419,6 +422,7 @@
                     activeSeries = active ? null : name;
                     renderContent();
                     Lampa.Controller.collectionSet(scroll.render(true));
+                    Lampa.Controller.collectionFocus(false, scroll.render(true));
                 });
                 bindCardFocus(chip);
                 chipsWrap.append(chip);
@@ -467,24 +471,25 @@
         }.bind(this);
 
         this.start = function () {
+            var nav = window.Navigator || (window.Lampa && Lampa.Navigator);
             Lampa.Controller.add('content', {
                 toggle: function () {
                     Lampa.Controller.collectionSet(scroll.render(true));
                     Lampa.Controller.collectionFocus(lastFocus || false, scroll.render(true));
                 },
                 left: function () {
-                    if (Navigator.canmove('left')) Navigator.move('left');
+                    if (nav && nav.canmove('left')) nav.move('left');
                     else Lampa.Controller.toggle('menu');
                 },
                 right: function () {
-                    Navigator.move('right');
+                    if (nav) nav.move('right');
                 },
                 up: function () {
-                    if (Navigator.canmove('up')) Navigator.move('up');
+                    if (nav && nav.canmove('up')) nav.move('up');
                     else Lampa.Controller.toggle('head');
                 },
                 down: function () {
-                    Navigator.move('down');
+                    if (nav) nav.move('down');
                 },
                 back: function () {
                     Lampa.Activity.backward();
